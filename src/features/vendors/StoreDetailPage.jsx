@@ -4,7 +4,7 @@ import useAsync from '../../hooks/useAsync';
 import PageHeader from '../../components/PageHeader';
 import QueryState from '../../components/QueryState';
 import Alert from '../../components/Alert';
-import config from '../../config';
+import Carousel from '../../components/Carousel';
 import { formatDateTime, money } from '../../utils';
 import { OpeningHoursList } from './OpeningHours';
 
@@ -19,7 +19,7 @@ function AvailableNow({ storeId }) {
         <ul className="listing-list">
           {items.map((l) => (
             <li key={l.id}>
-              {l.images[0] && <img className="thumb" src={config.assetUrl(l.images[0].url)} alt={l.images[0].alt} width="120" height="90" />}
+              <Carousel images={l.images} label={`Photos of ${l.title}`} />
               <div>
                 <h3>{l.title}</h3>
                 {l.description && <p>{l.description}</p>}
