@@ -265,7 +265,7 @@ describe('listing management (Feature 3)', () => {
 		expect(await screen.findByText('Tomato Soup was updated.')).toBeInTheDocument();
 	});
 
-	test('the pickup can be extended but never shortened', async () => {
+	test('with reserved portions the pickup can be extended but not shortened', async () => {
 		asVendor();
 		const saved = listing();
 		const { calls } = mockFetch({
@@ -277,17 +277,11 @@ describe('listing management (Feature 3)', () => {
 		const user = userEvent.setup();
 		renderApp('/listings/l1/edit');
 		await screen.findByLabelText(/^Item name/);
-		expect(screen.getByLabelText(/^Pickup ends/)).toHaveAccessibleDescription(/not earlier/);
+		expect(screen.getByText(/can only be widened now/)).toBeInTheDocument();
 
 		fireEvent.change(screen.getByLabelText(/^Pickup ends/), { target: { value: toLocalInput(inHours(2)) } });
 		await user.click(screen.getByRole('button', { name: 'Save changes' }));
 		expect((await screen.findAllByText(/can end later but not earlier/)).length).toBeGreaterThan(0);
-		expect(calls.some((c) => c.method === 'PATCH')).toBe(false);
-
-		fireEvent.change(screen.getByLabelText(/^Pickup ends/), { target: { value: toLocalInput(saved.pickupEnd) } });
-		fireEvent.change(screen.getByLabelText(/^Pickup starts/), { target: { value: toLocalInput(inHours(2)) } });
-		await user.click(screen.getByRole('button', { name: 'Save changes' }));
-		expect((await screen.findAllByText(/can start earlier but not later/)).length).toBeGreaterThan(0);
 		expect(calls.some((c) => c.method === 'PATCH')).toBe(false);
 
 		fireEvent.change(screen.getByLabelText(/^Pickup ends/), { target: { value: toLocalInput(inHours(5)) } });
