@@ -1,6 +1,6 @@
 /**
  * "When can you collect?" choices for the offer filter. Each one turns into the pickupFrom / pickupTo
- * times the API understands (offers whose pickup window overlaps them), worked out in the student's own time zone.
+ * times the API understands (offers whose pickup window overlaps them), worked out in the customer's own time zone.
  */
 export const PICKUP_OPTIONS = [
 	{ value: '', label: 'Any time' },

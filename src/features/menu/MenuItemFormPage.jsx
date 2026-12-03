@@ -38,7 +38,7 @@ function ItemForm({ item, onSaved, queue = [], children }) {
 			<FormErrorSummary {...form} />
 			<TextField label="Item name" required {...form.field('name')} />
 			<TextField label="Usual price ($)" required inputMode="decimal" hint="Used when you list this item. You can change it per listing." {...form.field('defaultPrice')} />
-			<TextAreaField label="Description" hint="Ingredients, size, anything students should know (up to 500 characters)." {...form.field('description')} />
+			<TextAreaField label="Description" hint="Ingredients, size, anything customers should know (up to 500 characters)." {...form.field('description')} />
 			{children}
 			<Button type="submit" loading={form.submitting} loadingText="Saving">
 				{item ? 'Save changes' : 'Add menu item'}

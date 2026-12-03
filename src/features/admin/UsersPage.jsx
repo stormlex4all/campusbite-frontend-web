@@ -11,7 +11,7 @@ import StatusBadge, { RoleBadge } from '../../components/StatusBadge';
 import { LinkButton } from '../../components/Button';
 import { formatDateTime } from '../../utils';
 
-const ROLE_OPTIONS = [{ value: '', label: 'All roles' }, { value: 'student', label: 'Students' }, { value: 'vendor', label: 'Vendors' }, { value: 'admin', label: 'Administrators' }];
+const ROLE_OPTIONS = [{ value: '', label: 'All roles' }, { value: 'customer', label: 'Customers' }, { value: 'vendor', label: 'Vendors' }, { value: 'admin', label: 'Administrators' }];
 const STATUS_OPTIONS = [{ value: '', label: 'Any status' }, { value: 'active', label: 'Active' }, { value: 'pending', label: 'Pending approval' }, { value: 'suspended', label: 'Suspended' }];
 
 export default function UsersPage() {

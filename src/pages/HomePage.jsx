@@ -10,11 +10,11 @@ export default function HomePage() {
 	if (status === 'authenticated') return <Navigate to={homePathFor(user.role)} replace />;
 	return (
 		<>
-			<PageHeader title="Good food, rescued." subtitle="CampusBite connects students with surplus food from campus cafeterias and restaurants." documentTitle="Welcome" />
+			<PageHeader title="Good food, rescued." subtitle="CampusBite connects customers with surplus food from campus cafeterias and restaurants." documentTitle="Welcome" />
 			<div className="hero card">
-				<p>Create a student account with your school email to browse participating stores. Vendors are set up by the CampusBite team.</p>
+				<p>Create a customer account with your school email to browse participating stores. Vendors are set up by the CampusBite team.</p>
 				<div className="actions">
-					<LinkButton to="/register" variant="primary">Create student account</LinkButton>
+					<LinkButton to="/register" variant="primary">Create customer account</LinkButton>
 					<LinkButton to="/login">Sign in</LinkButton>
 				</div>
 			</div>

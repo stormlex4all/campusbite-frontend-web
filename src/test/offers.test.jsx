@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import App from '../App';
 import { AuthProvider } from '../auth/AuthContext';
-import { failure, json, mockFetch, student, tokens } from './mockApi';
+import { failure, json, mockFetch, customer, tokens } from './mockApi';
 import { pickupRange } from '../features/offers/pickupPresets';
 
 const renderApp = (path) =>
@@ -38,8 +38,8 @@ const stores = [
 const signedIn = () => {
 	localStorage.setItem('campusbite.refreshToken', tokens(1).refreshToken);
 	return {
-		'POST /auth/refresh': { user: student, tokens: tokens(2) },
-		'GET /auth/me': { user: student },
+		'POST /auth/refresh': { user: customer, tokens: tokens(2) },
+		'GET /auth/me': { user: customer },
 		'GET /vendors': () => page(stores),
 	};
 };

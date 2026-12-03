@@ -36,7 +36,7 @@ export default function ListingsPage() {
 
 	return (
 		<>
-			<PageHeader title="Listings" subtitle="Surplus food students can see right now." actions={<LinkButton to="/listings/new" variant="primary">New listing</LinkButton>} />
+			<PageHeader title="Listings" subtitle="Surplus food customers can see right now." actions={<LinkButton to="/listings/new" variant="primary">New listing</LinkButton>} />
 			<div className="stack">
 				{notice && <Alert tone="success">{notice}</Alert>}
 				{error && <Alert tone="error">{error}</Alert>}

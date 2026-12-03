@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import App from '../App';
 import { AuthProvider } from '../auth/AuthContext';
 import Modal from '../components/Modal';
-import { admin, failure, mockFetch, student, tokens, vendorStore, vendorUser } from './mockApi';
+import { admin, failure, mockFetch, customer, tokens, vendorStore, vendorUser } from './mockApi';
 import { useState } from 'react';
 
 const renderApp = (path = '/') =>
@@ -62,10 +62,10 @@ describe('sign in (features 1 and 12)', () => {
 		expect(localStorage.getItem('campusbite.refreshToken')).toBeNull();
 	});
 
-	test('student signs in and lands on the offers page', async () => {
+	test('customer signs in and lands on the offers page', async () => {
 		mockFetch({
 			...META,
-			'POST /auth/login': { user: student, tokens: tokens(1) },
+			'POST /auth/login': { user: customer, tokens: tokens(1) },
 			'GET /vendors': () => new Response(JSON.stringify({ success: true, data: [{ id: 'st1', storeName: 'Campus Cafe', building: 'Main Building' }], meta: { total: 1, page: 1, totalPages: 1 } })),
 			'GET /listings': () => new Response(JSON.stringify({ success: true, data: [], meta: { total: 0, page: 1, totalPages: 1 } })),
 		});
@@ -88,7 +88,7 @@ describe('registration', () => {
 		});
 		const user = userEvent.setup();
 		renderApp('/register');
-		await user.type(await screen.findByLabelText(/^Full name/), 'Sam Student');
+		await user.type(await screen.findByLabelText(/^Full name/), 'Sam Customer');
 		await user.type(screen.getByLabelText(/^School email/), 'sam@gmail.com');
 		await user.type(screen.getByLabelText(/^Password/), 'Password123');
 		await user.click(screen.getByRole('button', { name: 'Create account' }));
@@ -109,12 +109,12 @@ describe('route guards (feature 1: roles)', () => {
 		expect(await screen.findByRole('heading', { level: 1, name: 'Sign in' })).toBeInTheDocument();
 	});
 
-	test('a restored session lets a student in, but admin pages send them home', async () => {
+	test('a restored session lets a customer in, but admin pages send them home', async () => {
 		localStorage.setItem('campusbite.refreshToken', tokens(1).refreshToken);
 		mockFetch({
 			...META,
-			'POST /auth/refresh': { user: student, tokens: tokens(2) },
-			'GET /auth/me': { user: student },
+			'POST /auth/refresh': { user: customer, tokens: tokens(2) },
+			'GET /auth/me': { user: customer },
 			'GET /vendors': () => new Response(JSON.stringify({ success: true, data: [], meta: { total: 0, page: 1, totalPages: 1 } })),
 			'GET /listings': () => new Response(JSON.stringify({ success: true, data: [], meta: { total: 0, page: 1, totalPages: 1 } })),
 		});
@@ -132,6 +132,59 @@ describe('route guards (feature 1: roles)', () => {
 		renderApp('/my-store');
 		expect(await screen.findByRole('heading', { level: 1, name: 'My store' })).toBeInTheDocument();
 		expect(screen.getByLabelText(/^Store name/)).toHaveValue('Campus Cafe');
+	});
+
+	test('each role is kept out of the pages that belong to the others', async () => {
+		const signIn = (user, extra = {}) => {
+			localStorage.setItem('campusbite.refreshToken', tokens(1).refreshToken);
+			mockFetch({ 'POST /auth/refresh': { user, tokens: tokens(2) }, 'GET /auth/me': { user, ...extra }, ...extra.routes });
+		};
+		const empty = () => new Response(JSON.stringify({ success: true, data: [], meta: { total: 0, page: 1, totalPages: 1 } }));
+
+		// a vendor cannot see what customers browse, and lands on their own store
+		signIn(vendorUser, { vendor: vendorStore });
+		for (const path of ['/offers', '/offers/o1', '/stores', '/stores/st1', '/admin/users']) {
+			const view = renderApp(path);
+			expect(await screen.findByRole('heading', { level: 1, name: 'My store' })).toBeInTheDocument();
+			view.unmount();
+		}
+
+		// an admin cannot see customer or vendor pages
+		signIn(admin, { routes: { 'GET /admin/users': empty } });
+		for (const path of ['/offers', '/stores', '/menu', '/listings', '/my-store']) {
+			const view = renderApp(path);
+			expect(await screen.findByRole('heading', { level: 1, name: 'Users' })).toBeInTheDocument();
+			view.unmount();
+		}
+
+		// a customer cannot see vendor or admin pages
+		signIn(customer, { routes: { 'GET /listings': empty, 'GET /vendors': empty } });
+		for (const path of ['/menu', '/listings', '/my-store', '/admin/users']) {
+			const view = renderApp(path);
+			expect(await screen.findByRole('heading', { level: 1, name: 'Offers' })).toBeInTheDocument();
+			view.unmount();
+		}
+	});
+
+	test('signing in as a different role does not take you back to the page the last person was on', async () => {
+		mockFetch({
+			...META,
+			'POST /auth/login': { user: vendorUser, vendor: vendorStore, tokens: tokens(1) },
+			'GET /auth/me': { user: vendorUser, vendor: vendorStore },
+		});
+		const user = userEvent.setup();
+		render(
+			<MemoryRouter initialEntries={[{ pathname: '/login', state: { from: '/offers' } }]}>
+				<AuthProvider>
+					<App />
+				</AuthProvider>
+			</MemoryRouter>,
+		);
+		await user.type(screen.getByLabelText(/^Email/), 'val@campusbite.test');
+		await user.type(screen.getByLabelText(/^Password/), 'Password123');
+		await user.click(screen.getByRole('button', { name: 'Sign in' }));
+		expect(await screen.findByRole('heading', { level: 1, name: 'My store' })).toBeInTheDocument();
+		expect(screen.queryByRole('heading', { level: 1, name: 'Offers' })).not.toBeInTheDocument();
 	});
 
 	test('an expired session returns to sign-in with an explanation', async () => {
@@ -182,7 +235,7 @@ describe('admin panel (feature 13)', () => {
 			'GET /auth/me': { user: admin },
 			'GET /admin/users': list([
 				{ ...vendorUser, status: 'pending', createdAt: '2026-01-01T00:00:00Z' },
-				{ ...student, createdAt: '2026-01-01T00:00:00Z' },
+				{ ...customer, createdAt: '2026-01-01T00:00:00Z' },
 			]),
 			...extra,
 		};
@@ -202,10 +255,10 @@ describe('admin panel (feature 13)', () => {
 		let suspended = false;
 		const { calls } = mockFetch(
 			adminRoutes({
-				'GET /admin/users/s1': () => ({ ...student, status: suspended ? 'suspended' : 'active', statusReason: suspended ? 'Spam account' : undefined, createdAt: '2026-01-01T00:00:00Z' }),
+				'GET /admin/users/s1': () => ({ ...customer, status: suspended ? 'suspended' : 'active', statusReason: suspended ? 'Spam account' : undefined, createdAt: '2026-01-01T00:00:00Z' }),
 				'POST /admin/users/s1/suspend': (c) => {
 					suspended = true;
-					return { ...student, status: 'suspended', reason: c.body.reason };
+					return { ...customer, status: 'suspended', reason: c.body.reason };
 				},
 			}),
 		);
@@ -213,7 +266,7 @@ describe('admin panel (feature 13)', () => {
 		renderApp('/admin/users/s1');
 		await user.click(await screen.findByRole('button', { name: /Suspend account…/ }));
 
-		const dialog = await screen.findByRole('dialog', { name: 'Suspend Sam Student?' });
+		const dialog = await screen.findByRole('dialog', { name: 'Suspend Sam Customer?' });
 		expect(within(dialog).getByLabelText(/^Reason/)).toHaveFocus();
 		await user.click(within(dialog).getByRole('button', { name: 'Suspend account' }));
 		expect((await within(dialog).findAllByText('Reason is required')).length).toBeGreaterThan(0);
@@ -221,7 +274,7 @@ describe('admin panel (feature 13)', () => {
 
 		await user.type(within(dialog).getByLabelText(/^Reason/), 'Spam account');
 		await user.click(within(dialog).getByRole('button', { name: 'Suspend account' }));
-		expect(await screen.findByText('Sam Student was suspended and signed out.')).toBeInTheDocument();
+		expect(await screen.findByText('Sam Customer was suspended and signed out.')).toBeInTheDocument();
 		expect(calls.find((c) => c.path.endsWith('/suspend')).body).toEqual({ reason: 'Spam account' });
 		expect(await screen.findByRole('button', { name: 'Reactivate account' })).toBeInTheDocument();
 	});

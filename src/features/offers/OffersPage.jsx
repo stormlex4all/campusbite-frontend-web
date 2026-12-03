@@ -11,7 +11,7 @@ import { SelectField, TextField } from '../../components/fields';
 import { formatDateTime, money } from '../../utils';
 import { PICKUP_OPTIONS, pickupRange } from './pickupPresets';
 
-/** A price the student typed: '' means no limit, a number is the limit, null means it is not a usable price. */
+/** A price the customer typed: '' means no limit, a number is the limit, null means it is not a usable price. */
 function parsePrice(text) {
 	const t = text.trim();
 	if (!t) return '';

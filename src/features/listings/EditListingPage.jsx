@@ -89,7 +89,7 @@ export default function EditListingPage() {
 
 	return (
 		<>
-			<PageHeader title="Edit listing" subtitle="Change the details of this offer. Students see the update straight away." documentTitle="Edit listing" />
+			<PageHeader title="Edit listing" subtitle="Change the details of this offer. Customers see the update straight away." documentTitle="Edit listing" />
 			<QueryState loading={loading} error={error} onRetry={reload} loadingLabel="Loading listing">
 				{listing &&
 					(blocked ? (

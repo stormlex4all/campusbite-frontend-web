@@ -35,10 +35,13 @@ export default function App() {
 
 				<Route element={<RequireAuth />}>
 					<Route path="account" element={<AccountPage />} />
-					<Route path="offers" element={<OffersPage />} />
-					<Route path="offers/:id" element={<OfferDetailPage />} />
-					<Route path="stores" element={<StoreListPage />} />
-					<Route path="stores/:id" element={<StoreDetailPage />} />
+
+					<Route element={<RequireRole roles={['customer']} />}>
+						<Route path="offers" element={<OffersPage />} />
+						<Route path="offers/:id" element={<OfferDetailPage />} />
+						<Route path="stores" element={<StoreListPage />} />
+						<Route path="stores/:id" element={<StoreDetailPage />} />
+					</Route>
 
 					<Route element={<RequireRole roles={['vendor']} />}>
 						<Route path="my-store" element={<VendorProfilePage />} />

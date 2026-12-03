@@ -64,13 +64,13 @@ export default function VendorProfilePage() {
 
 	return (
 		<>
-			<PageHeader title="My store" subtitle="This is what students see when they browse CampusBite." />
+			<PageHeader title="My store" subtitle="This is what customers see when they browse CampusBite." />
 			<div className="two-col">
 				<form onSubmit={form.handleSubmit} noValidate aria-label="Store profile" className="card">
 					<FormErrorSummary {...form} />
 					{saved && <Alert tone="success">Your store profile was saved.</Alert>}
 					<TextField label="Store name" required {...form.field('storeName')} />
-					<TextField label="Building" required hint="Where on campus students collect their food." {...form.field('building')} />
+					<TextField label="Building" required hint="Where on campus customers collect their food." {...form.field('building')} />
 					<TextField label="Counter or pickup spot" {...form.field('counterLocation')} />
 					<TextAreaField label="Description" hint="A short introduction (up to 500 characters)." {...form.field('description')} />
 					<TextAreaField label="Pickup instructions" hint="For example: show your pickup code at the till." {...form.field('pickupInstructions')} />
