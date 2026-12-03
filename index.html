@@ -2,28 +2,28 @@
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="CampusBite: rescue surplus campus food." />
-  <link rel="icon"
-    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥪</text></svg>" />
-  <meta name="theme-color" content="#1e4d40" />
-  <meta name="color-scheme" content="light dark" />
-  <title>CampusBite</title>
-  <script>
-    // Apply the saved colour theme before first paint (same logic as src/theme.js) so there is no flash.
-    (function () {
-      var c = 'system';
-      try { c = localStorage.getItem('campusbite-theme') || 'system'; } catch (e) { }
-      var dark = c === 'dark' || (c !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-    })();
-  </script>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<meta name="description" content="CampusBite: rescue surplus campus food." />
+	<link rel="icon"
+		href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥪</text></svg>" />
+	<meta name="theme-color" content="#1e4d40" />
+	<meta name="color-scheme" content="light dark" />
+	<title>CampusBite</title>
+	<script>
+		// Apply the saved colour theme before first paint (same logic as src/theme.js) so there is no flash.
+		(function () {
+			var c = 'system';
+			try { c = localStorage.getItem('campusbite-theme') || 'system'; } catch (e) { }
+			var dark = c === 'dark' || (c !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+			document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+		})();
+	</script>
 </head>
 
 <body>
-  <div id="root"></div>
-  <script type="module" src="/src/main.jsx"></script>
+	<div id="root"></div>
+	<script type="module" src="/src/main.jsx"></script>
 </body>
 
 </html>

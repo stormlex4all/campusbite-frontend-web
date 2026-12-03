@@ -43,7 +43,7 @@ Copy `.env.example` to `.env` if needed. Leave `VITE_API_URL` empty in developme
 | `/stores`, `/stores/:id` | any signed-in user | 2 |
 | `/my-store` | vendor (edit store profile and opening hours) | 2 |
 | `/menu`, `/menu/new`, `/menu/:id` | vendor (recurring menu items; add and remove photos with descriptions; archive and restore) | recurring items |
-| `/listings`, `/listings/new` | vendor (create a listing from a menu item or one-off; close and reopen) | recurring items |
+| `/listings`, `/listings/new`, `/listings/:id/edit` | vendor (create a listing from a menu item or one-off; edit; close and reopen; archive and restore) | Feature 3 |
 | `/stores/:id` also shows **Available now** (live listings with photos) | any signed-in user | recurring items |
 | `/admin/users`, `/admin/users/:id` | admin (filter, approve, suspend, reactivate) | 13 |
 | `/admin/vendors/new` | admin (provision vendor) | 13 |
