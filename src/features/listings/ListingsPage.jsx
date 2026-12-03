@@ -69,7 +69,11 @@ export default function ListingsPage() {
 								<p className="muted">
 									Pickup {formatDateTime(l.pickupStart)} to {formatDateTime(l.pickupEnd)}
 								</p>
+								{l.state === 'ended' && l.status !== 'archived' && <p className="muted">The pickup window has ended. To offer this again, create a new listing.</p>}
 								<div className="actions">
+									<LinkButton to={`/listings/${l.id}/history`} variant="ghost" aria-label={`History of listing ${l.title}`}>
+										History
+									</LinkButton>
 									{l.status === 'archived' ? (
 										<Button variant="secondary" onClick={() => change(l, 'restore')} aria-label={`Restore listing ${l.title}`}>
 											Restore
@@ -77,18 +81,20 @@ export default function ListingsPage() {
 									) : (
 										<>
 											{l.state !== 'ended' && (
-												<LinkButton to={`/listings/${l.id}/edit`} aria-label={`Edit listing ${l.title}`}>
-													Edit
-												</LinkButton>
-											)}
-											{l.status === 'active' ? (
-												<Button variant="secondary" onClick={() => change(l, 'close')} aria-label={`Close listing ${l.title}`}>
-													Close listing
-												</Button>
-											) : (
-												<Button variant="secondary" onClick={() => change(l, 'reopen')} aria-label={`Reopen listing ${l.title}`}>
-													Reopen listing
-												</Button>
+												<>
+													<LinkButton to={`/listings/${l.id}/edit`} aria-label={`Edit listing ${l.title}`}>
+														Edit
+													</LinkButton>
+													{l.status === 'active' ? (
+														<Button variant="secondary" onClick={() => change(l, 'close')} aria-label={`Close listing ${l.title}`}>
+															Close listing
+														</Button>
+													) : (
+														<Button variant="secondary" onClick={() => change(l, 'reopen')} aria-label={`Reopen listing ${l.title}`}>
+															Reopen listing
+														</Button>
+													)}
+												</>
 											)}
 											<Button variant="ghost" onClick={() => change(l, 'archive')} aria-label={`Archive listing ${l.title}`}>
 												Archive

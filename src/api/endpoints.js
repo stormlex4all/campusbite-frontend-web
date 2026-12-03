@@ -59,6 +59,7 @@ export const listingsApi = {
 	reopen: (id) => data(api.post(`/vendor/listings/${id}/reopen`)),
 	archive: (id) => data(api.post(`/vendor/listings/${id}/archive`)),
 	restore: (id) => data(api.post(`/vendor/listings/${id}/restore`)),
+	history: (id, params) => api.get(`/vendor/listings/${id}/history`, { params: clean(params) }),
 };
 
 export const adminApi = {

@@ -13,6 +13,10 @@ import { toLocalInput } from '../../utils';
 
 const toIso = (local) => new Date(local).toISOString();
 
+/** The form shows times to the minute. An untouched time keeps its exact saved value, so saving other changes never shifts the pickup window (or shows up as a change in the history). */
+const sameMinute = (local, iso) => local === toLocalInput(iso);
+const keepOrConvert = (local, iso) => (sameMinute(local, iso) ? iso : toIso(local));
+
 function EditForm({ listing }) {
 	const navigate = useNavigate();
 	const reserved = listing.quantityReserved;
@@ -34,6 +38,8 @@ function EditForm({ listing }) {
 			if (v.pickupStart && v.pickupEnd) {
 				if (new Date(v.pickupEnd) <= new Date(v.pickupStart)) errors.pickupEnd = 'Pickup must end after it starts';
 				else if (new Date(v.pickupEnd) <= new Date()) errors.pickupEnd = 'Choose a pickup time in the future';
+				else if (reserved > 0 && !sameMinute(v.pickupEnd, listing.pickupEnd) && new Date(v.pickupEnd) < new Date(listing.pickupEnd)) errors.pickupEnd = 'Portions are reserved, so the pickup can end later but not earlier';
+				if (reserved > 0 && !errors.pickupStart && !sameMinute(v.pickupStart, listing.pickupStart) && new Date(v.pickupStart) > new Date(listing.pickupStart)) errors.pickupStart = 'Portions are reserved, so the pickup can start earlier but not later';
 			}
 			return errors;
 		},
@@ -43,8 +49,8 @@ function EditForm({ listing }) {
 				description: v.description.trim(),
 				price: Number(v.price),
 				quantityTotal: Number(v.quantityTotal),
-				pickupStart: toIso(v.pickupStart),
-				pickupEnd: toIso(v.pickupEnd),
+				pickupStart: keepOrConvert(v.pickupStart, listing.pickupStart),
+				pickupEnd: keepOrConvert(v.pickupEnd, listing.pickupEnd),
 			});
 			navigate('/listings', { state: { notice: `${v.title.trim()} was updated.` } });
 		},
@@ -55,7 +61,7 @@ function EditForm({ listing }) {
 			<FormErrorSummary {...form} />
 			{reserved > 0 && (
 				<Alert tone="info">
-					{reserved} {reserved === 1 ? 'portion is' : 'portions are'} already reserved. Reservations keep the price and pickup details they were made with, so your changes only apply to new reservations.
+					{reserved} {reserved === 1 ? 'portion is' : 'portions are'} already reserved. Reservations keep the price and pickup details they were made with, so your changes only apply to new reservations. The pickup window can only be widened now, not shortened.
 				</Alert>
 			)}
 			<TextField label="Item name" required {...form.field('title')} />
@@ -63,7 +69,7 @@ function EditForm({ listing }) {
 			<TextAreaField label="Description" {...form.field('description')} />
 			<TextField label="Number of portions" required inputMode="numeric" hint={reserved > 0 ? `At least ${reserved}, the number already reserved.` : undefined} {...form.field('quantityTotal')} />
 			<TextField label="Pickup starts" type="datetime-local" required {...form.field('pickupStart')} />
-			<TextField label="Pickup ends" type="datetime-local" required hint="Pickup windows can be up to 12 hours long." {...form.field('pickupEnd')} />
+			<TextField label="Pickup ends" type="datetime-local" required hint={reserved > 0 ? 'You can move this later to extend the pickup, up to 12 hours in total.' : 'Pickup windows can be up to 12 hours long.'} {...form.field('pickupEnd')} />
 			<div className="actions">
 				<Button type="submit" loading={form.submitting} loadingText="Saving">
 					Save changes
