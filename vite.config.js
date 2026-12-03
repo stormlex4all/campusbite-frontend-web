@@ -25,5 +25,7 @@ export default defineConfig(({ mode }) => ({
 		globals: true,
 		setupFiles: ["./src/test/setup.js"],
 		css: false,
+		// Tests expect same-origin URLs ("/api/...", "/uploads/..."), so ignore the API addresses in your .env
+		env: { VITE_API_URL: "", VITE_ASSET_URL: "" },
 	},
 }));

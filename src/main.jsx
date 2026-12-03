@@ -10,11 +10,11 @@ import { applyTheme, getThemeChoice } from './theme';
 applyTheme(getThemeChoice());
 
 createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <HashRouter>
-      <AuthProvider>
-        <App />
-      </AuthProvider>
-    </HashRouter>
-  </StrictMode>,
+	<StrictMode>
+		<HashRouter>
+			<AuthProvider>
+				<App />
+			</AuthProvider>
+		</HashRouter>
+	</StrictMode>,
 );

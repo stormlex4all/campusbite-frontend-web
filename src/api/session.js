@@ -12,26 +12,26 @@ let refreshing = null; // shared by concurrent callers so the token is renewed o
  * and network failures are temporary, so the stored token is kept.
  */
 export function refreshSession() {
-  if (!refreshing) {
-    refreshing = doRefresh().finally(() => {
-      refreshing = null;
-    });
-  }
-  return refreshing;
+	if (!refreshing) {
+		refreshing = doRefresh().finally(() => {
+			refreshing = null;
+		});
+	}
+	return refreshing;
 }
 
 async function doRefresh() {
-  const tokens = TokenStore.getInstance();
-  const refreshToken = tokens.refreshToken;
-  if (!refreshToken) return false;
-  try {
-    const response = await axios.post(`${config.apiUrl}/auth/refresh`, { refreshToken }, { timeout: 20000 });
-    if (!response.data?.success) return false;
-    tokens.set(response.data.data.tokens);
-    return true;
-  } catch (err) {
-    const apiError = ApiErrorFactory.fromAxios(err);
-    if ([400, 401, 403].includes(apiError.status)) tokens.clear('session-expired');
-    return false;
-  }
+	const tokens = TokenStore.getInstance();
+	const refreshToken = tokens.refreshToken;
+	if (!refreshToken) return false;
+	try {
+		const response = await axios.post(`${config.apiUrl}/auth/refresh`, { refreshToken }, { timeout: 20000 });
+		if (!response.data?.success) return false;
+		tokens.set(response.data.data.tokens);
+		return true;
+	} catch (err) {
+		const apiError = ApiErrorFactory.fromAxios(err);
+		if ([400, 401, 403].includes(apiError.status)) tokens.clear('session-expired');
+		return false;
+	}
 }

@@ -9,13 +9,13 @@ const realAdapter = axios.defaults.adapter;
 const realApiAdapter = api.defaults.adapter;
 
 beforeEach(() => {
-  localStorage.clear();
-  TokenStore.reset();
+	localStorage.clear();
+	TokenStore.reset();
 });
 
 afterEach(() => {
-  axios.defaults.adapter = realAdapter; // undo the fake network installed by mockFetch()
-  api.defaults.adapter = realApiAdapter;
-  cleanup();
-  vi.restoreAllMocks();
+	axios.defaults.adapter = realAdapter; // undo the fake network installed by mockFetch()
+	api.defaults.adapter = realApiAdapter;
+	cleanup();
+	vi.restoreAllMocks();
 });
