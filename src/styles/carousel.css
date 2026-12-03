@@ -1,0 +1,139 @@
+.carousel {
+	position: relative;
+	max-width: 420px;
+	margin: 0 0 1rem;
+}
+
+.carousel-track {
+	display: flex;
+	overflow-x: auto;
+	scroll-snap-type: x mandatory;
+	scrollbar-width: none;
+	border-radius: var(--radius, 8px);
+	background: var(--surface, #f3f3f3);
+	overscroll-behavior-x: contain;
+}
+
+.carousel-track::-webkit-scrollbar {
+	display: none;
+}
+
+.carousel-track:focus-visible {
+	outline: 3px solid currentColor;
+	outline-offset: 2px;
+}
+
+.carousel-slide {
+	flex: 0 0 100%;
+	margin: 0;
+	scroll-snap-align: center;
+	scroll-snap-stop: always;
+}
+
+.carousel-slide img {
+	display: block;
+	width: 100%;
+	aspect-ratio: 4 / 3;
+	object-fit: cover;
+	user-select: none;
+}
+
+.carousel-slide figcaption {
+	padding: .5rem;
+	text-align: center;
+}
+
+.carousel-nav {
+	position: absolute;
+	top: calc(50% - 1.25rem);
+	width: 2.75rem;
+	height: 2.75rem;
+	border: 0;
+	border-radius: 50%;
+	background: rgba(20, 54, 41, .85);
+	color: #fff;
+	font-size: 1.6rem;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.carousel-nav.prev {
+	left: .5rem;
+}
+
+.carousel-nav.next {
+	right: .5rem;
+}
+
+.carousel-nav:disabled {
+	opacity: .35;
+	cursor: default;
+}
+
+.carousel-nav:focus-visible,
+.carousel-dots button:focus-visible {
+	outline: 3px solid #fff;
+	box-shadow: 0 0 0 5px #000;
+}
+
+.carousel-dots {
+	display: flex;
+	justify-content: center;
+	gap: .25rem;
+	margin-top: .25rem;
+}
+
+.carousel-dots button {
+	width: 1.5rem;
+	height: 1.5rem;
+	border: 0;
+	padding: 0;
+	background: transparent;
+	cursor: pointer;
+	position: relative;
+}
+
+.carousel-dots button::after {
+	content: '';
+	position: absolute;
+	inset: .45rem;
+	border-radius: 50%;
+	background: var(--border-strong);
+}
+
+.carousel-dots button[aria-current='true']::after {
+	background: var(--brand);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.carousel-track {
+		scroll-behavior: smooth;
+	}
+}
+
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}
+
+.listing-list .carousel {
+	flex: 0 0 200px;
+	max-width: 200px;
+	margin: 0;
+}
+
+@media (max-width: 480px) {
+	.listing-list li {
+		flex-direction: column;
+	}
+
+	.listing-list .carousel {
+		flex-basis: auto;
+		max-width: 100%;
+		width: 100%;
+	}
+}

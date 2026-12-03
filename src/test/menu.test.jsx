@@ -18,7 +18,7 @@ const asVendor = () => localStorage.setItem('campusbite.refreshToken', tokens(1)
 const base = (user = vendorUser) => ({
   'POST /auth/refresh': { user, tokens: tokens(2) },
   'GET /auth/me': { user, vendor: vendorStore },
-  'GET /meta/options': { images: { maxMb: 2, maxPerItem: 4, types: [] } },
+  'GET /meta/options': { images: { maxMb: 2, maxPerItem: 3, types: [] } },
 });
 const item = (over = {}) => ({ id: 'm1', name: 'Wrap', description: '', defaultPrice: 6.5, status: 'active', images: [], ...over });
 
@@ -49,6 +49,26 @@ describe('menu items (recurring items)', () => {
     await screen.findByRole('heading', { level: 1, name: 'Edit menu item' });
     expect(calls.find((c) => c.method === 'POST' && c.path === '/vendor/menu-items').body).toEqual({ name: 'Butter Wrap', description: '', defaultPrice: 6.5 });
     expect(await screen.findByRole('heading', { name: 'Photos' })).toBeInTheDocument();
+  });
+
+  test('create form: photos chosen up front are uploaded after the item is saved', async () => {
+    asVendor();
+    const { calls } = mockFetch({
+      ...base(),
+      'POST /vendor/menu-items': item(),
+      'POST /vendor/menu-items/m1/images': item({ images: [{ id: 'i1', url: '/uploads/a.jpg', alt: 'Wrap on a plate' }] }),
+      'GET /vendor/menu-items/m1': item(),
+    });
+    const user = userEvent.setup();
+    renderApp('/menu/new');
+    await screen.findByRole('heading', { level: 1, name: 'Add menu item' });
+    await user.type(screen.getByLabelText(/^Item name/), 'Wrap');
+    await user.type(screen.getByLabelText(/^Usual price/), '6.5');
+    await user.upload(screen.getByLabelText('Choose photos'), new File(['x'], 'wrap.jpg', { type: 'image/jpeg' }));
+    await user.type(screen.getByLabelText('Describe photo 1'), 'Wrap on a plate');
+    await user.click(screen.getByRole('button', { name: 'Add menu item' }));
+    await screen.findByRole('heading', { level: 1, name: 'Edit menu item' });
+    expect(calls.some((c) => c.method === 'POST' && c.path === '/vendor/menu-items/m1/images')).toBe(true);
   });
 
   test('photos: wrong type and oversize files are stopped on the client; remove asks first', async () => {

@@ -1,18 +1,18 @@
 import { useRef, useState } from 'react';
 import { menuApi } from '../../api/endpoints';
 import { ApiError } from '../../api/ApiError';
-import config from '../../config';
 import { rules } from '../../validation/rules';
 import { TextField } from '../../components/fields';
 import Button from '../../components/Button';
 import Alert from '../../components/Alert';
 import Modal from '../../components/Modal';
+import Carousel from '../../components/Carousel';
 
 const TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
-/** Photos of one menu item: add (with a description for screen readers), remove (with confirmation). */
+/** Photos of one menu item: swipe through them, add (with a description for screen readers), remove (with confirmation). */
 export default function ImageManager({ itemId, images, limits, onChange }) {
-  const maxPerItem = limits?.maxPerItem ?? 4;
+  const maxPerItem = limits?.maxPerItem ?? 3;
   const maxMb = limits?.maxMb ?? 2;
   const fileRef = useRef(null);
   const [alt, setAlt] = useState('');
@@ -56,23 +56,25 @@ export default function ImageManager({ itemId, images, limits, onChange }) {
     <section className="card" aria-labelledby="photos-h">
       <h2 id="photos-h">Photos</h2>
       <p className="hint">
-        Up to {maxPerItem} photos (JPEG, PNG or WebP, {maxMb} MB each). Listings made from this item show them to students.
+        Up to {maxPerItem} photos (JPEG, PNG or WebP, {maxMb} MB each). Students swipe through them on your listings.
       </p>
       {problem && <Alert tone="error">{problem}</Alert>}
       {images.length === 0 ? (
         <p className="empty">No photos yet.</p>
       ) : (
-        <ul className="photo-grid">
-          {images.map((img) => (
-            <li key={img.id}>
-              <img src={config.assetUrl(img.url)} alt={img.alt} width="160" height="120" />
-              <p className="muted">{img.alt}</p>
+        <Carousel
+          key={images.map((i) => i.id).join(',')}
+          images={images}
+          label="Photos of this item"
+          renderAction={(img) => (
+            <>
+              <span className="muted">{img.alt}</span>{' '}
               <Button variant="secondary" onClick={() => setToRemove(img)} aria-label={`Remove photo: ${img.alt}`}>
                 Remove
               </Button>
-            </li>
-          ))}
-        </ul>
+            </>
+          )}
+        />
       )}
       {full ? (
         <p className="muted">You have reached the limit of {maxPerItem} photos. Remove one to add another.</p>
