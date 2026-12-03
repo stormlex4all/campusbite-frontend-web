@@ -27,8 +27,8 @@ describe('shared api instance + interceptors', () => {
 
 	test('public calls send no token', async () => {
 		signedIn('access-1');
-		const { fn } = mockFetch({ 'GET /meta/options': { roles: ['student'] } });
-		expect(await metaApi.options()).toEqual({ roles: ['student'] });
+		const { fn } = mockFetch({ 'GET /meta/options': { roles: ['customer'] } });
+		expect(await metaApi.options()).toEqual({ roles: ['customer'] });
 		expect(fn.mock.calls[0][1].headers.Authorization).toBeUndefined();
 	});
 

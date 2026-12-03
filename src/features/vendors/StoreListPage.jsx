@@ -16,7 +16,7 @@ export default function StoreListPage() {
 
 	return (
 		<>
-			<PageHeader title="Campus stores" subtitle="Cafeterias and restaurants that share surplus food with students." />
+			<PageHeader title="Campus stores" subtitle="Cafeterias and restaurants that share surplus food with customers." />
 			<form role="search" className="searchbar" onSubmit={(e) => e.preventDefault()}>
 				<label htmlFor="store-search">Search stores by name</label>
 				<input

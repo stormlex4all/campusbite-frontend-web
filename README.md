@@ -3,7 +3,7 @@
 Vite + React 18 + React Router 6 front end for the [CampusBite backend](https://github.com/stormlex4all/campusbite-backend).
 
 > **Scope of this step: features 1, 2, 12 and 13 only**
-> 1. Accounts with roles (student, vendor, admin)
+> 1. Accounts with roles (customer, vendor, admin)
 > 2. Vendor store profiles
 > 12. Accessible interface with clear validation
 > 13. Admin panel (approve / suspend / reactivate, audit log)
@@ -20,7 +20,7 @@ npm run dev            # http://localhost:5173  (proxies /api to http://localhos
 ```
 
 Seeded admin (from `npm run seed` in the backend): `admin@campusbite.local` / `ChangeMe123!` (change it in the backend `.env`).
-`npm run seed:demo` in the backend also creates two vendors and a student (password `Password123!`).
+`npm run seed:demo` in the backend also creates two vendors and a customer (password `Password123!`).
 
 | Script | Purpose |
 |---|---|

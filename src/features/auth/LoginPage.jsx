@@ -38,7 +38,7 @@ export default function LoginPage() {
 				</Button>
 			</form>
 			<p className="muted">
-				New here? <Link to="/register">Create a student account</Link>
+				New here? <Link to="/register">Create a customer account</Link>
 			</p>
 		</div>
 	);

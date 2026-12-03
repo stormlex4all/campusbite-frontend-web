@@ -27,6 +27,11 @@ export const storesApi = {
 	listings: (id, params) => api.get(`/vendors/${id}/listings`, { params: clean(params) }),
 };
 
+export const offersApi = {
+	search: (params) => api.get('/listings', { params: clean(params) }),
+	get: (id) => data(api.get(`/listings/${id}`)),
+};
+
 export const vendorProfileApi = {
 	get: () => data(api.get('/vendor/profile')),
 	update: (body) => data(api.patch('/vendor/profile', body)),

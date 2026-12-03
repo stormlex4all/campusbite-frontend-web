@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import App from '../App';
 import { AuthProvider } from '../auth/AuthContext';
-import { failure, mockFetch, student, tokens, vendorStore, vendorUser } from './mockApi';
+import { failure, mockFetch, customer, tokens, vendorStore, vendorUser } from './mockApi';
 import { toLocalInput } from '../utils';
 
 const renderApp = (path) =>
@@ -175,11 +175,11 @@ describe('new listing', () => {
 	});
 });
 
-describe('students and roles', () => {
-	test('a student sees live listings on the store page and cannot open vendor pages', async () => {
+describe('customers and roles', () => {
+	test('a customer sees live listings on the store page and cannot open vendor pages', async () => {
 		asVendor();
 		mockFetch({
-			...base(student),
+			...base(customer),
 			'GET /vendors/st1': { ...vendorStore, openingHours: [] },
 			'GET /vendors/st1/listings': () =>
 				new Response(
@@ -194,11 +194,15 @@ describe('students and roles', () => {
 		expect(screen.getByText(/2 left/)).toBeInTheDocument();
 	});
 
-	test('students are sent away from /menu', async () => {
+	test('customers are sent away from /menu', async () => {
 		asVendor();
-		mockFetch({ ...base(student), 'GET /vendors': () => new Response(JSON.stringify({ success: true, data: [], meta: {} }), { status: 200 }) });
+		mockFetch({
+			...base(customer),
+			'GET /vendors': () => new Response(JSON.stringify({ success: true, data: [], meta: {} }), { status: 200 }),
+			'GET /listings': () => new Response(JSON.stringify({ success: true, data: [], meta: {} }), { status: 200 }),
+		});
 		renderApp('/menu');
-		await screen.findByRole('heading', { level: 1, name: 'Campus stores' });
+		await screen.findByRole('heading', { level: 1, name: 'Offers' });
 	});
 });
 

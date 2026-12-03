@@ -56,7 +56,7 @@ export default function ImageManager({ itemId, images, limits, onChange }) {
 		<section className="card" aria-labelledby="photos-h">
 			<h2 id="photos-h">Photos</h2>
 			<p className="hint">
-				Up to {maxPerItem} photos (JPEG, PNG or WebP, {maxMb} MB each). Students swipe through them on your listings.
+				Up to {maxPerItem} photos (JPEG, PNG or WebP, {maxMb} MB each). Customers swipe through them on your listings.
 			</p>
 			{problem && <Alert tone="error">{problem}</Alert>}
 			{images.length === 0 ? (

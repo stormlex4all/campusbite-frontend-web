@@ -89,4 +89,4 @@ export function useAuth() {
 	return ctx;
 }
 
-export const homePathFor = (role) => ({ student: '/stores', vendor: '/my-store', admin: '/admin/users' })[role] || '/';
+export const homePathFor = (role) => ({ customer: '/offers', vendor: '/my-store', admin: '/admin/users' })[role] || '/';

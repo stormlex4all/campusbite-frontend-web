@@ -36,7 +36,7 @@ export default function PhotoPicker({ queue, onChange, limits }) {
 		<fieldset className="card">
 			<legend>Photos (optional)</legend>
 			<p className="hint">
-				Up to {maxPerItem} photos (JPEG, PNG or WebP, {maxMb} MB each). They upload when you save, and students swipe through them on your listings.
+				Up to {maxPerItem} photos (JPEG, PNG or WebP, {maxMb} MB each). They upload when you save, and customers swipe through them on your listings.
 			</p>
 			{problem && <Alert tone="error">{problem}</Alert>}
 			{queue.length < maxPerItem && (

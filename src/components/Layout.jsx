@@ -5,18 +5,19 @@ import Button from "./Button";
 import ThemeToggle from "./ThemeToggle";
 
 const NAV = {
-	student: [{ to: "/stores", label: "Stores" }],
+	customer: [
+		{ to: "/offers", label: "Offers" },
+		{ to: "/stores", label: "Stores" },
+	],
 	vendor: [
 		{ to: "/my-store", label: "My store" },
 		{ to: "/menu", label: "Menu items" },
 		{ to: "/listings", label: "Listings" },
-		{ to: "/stores", label: "All stores" },
 	],
 	admin: [
 		{ to: "/admin/users", label: "Users" },
 		{ to: "/admin/vendors/new", label: "Add vendor" },
 		{ to: "/admin/audit", label: "Audit log" },
-		{ to: "/stores", label: "Stores" },
 	],
 };
 

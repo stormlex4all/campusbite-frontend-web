@@ -136,7 +136,7 @@ export default function UserDetailPage() {
 									<br />
 									<span className="muted">{u.store.building}{u.store.counterLocation ? ` · ${u.store.counterLocation}` : ''}</span>
 								</p>
-								<p>{u.store.isActive ? 'Visible to students.' : 'Hidden from students until the account is active.'}</p>
+								<p>{u.store.isActive ? 'Visible to customers.' : 'Hidden from customers until the account is active.'}</p>
 								<OpeningHoursList hours={u.store.openingHours} />
 							</section>
 						)}

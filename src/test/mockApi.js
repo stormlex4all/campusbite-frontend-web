@@ -42,7 +42,7 @@ export function mockFetch(routes) {
 export const json = (status, body) => new Response(body === undefined ? null : JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 export const failure = (status, code, message, details) => json(status, { success: false, error: { code, message, ...(details && { details }) } });
 export const tokens = (n = 1) => ({ accessToken: `access-${n}`, refreshToken: `refresh-token-value-${n}-abcdefghijkl` });
-export const student = { id: 's1', name: 'Sam Student', email: 'sam@rdpolytech.ca', role: 'student', status: 'active' };
+export const customer = { id: 's1', name: 'Sam Customer', email: 'sam@rdpolytech.ca', role: 'customer', status: 'active' };
 export const admin = { id: 'a1', name: 'Ada Admin', email: 'ada@campusbite.test', role: 'admin', status: 'active' };
 export const vendorUser = { id: 'v1', name: 'Val Vendor', email: 'val@campusbite.test', role: 'vendor', status: 'active' };
 export const vendorStore = { id: 'st1', storeName: 'Campus Cafe', building: 'Main Building', counterLocation: '', description: '', pickupInstructions: '', openingHours: [] };

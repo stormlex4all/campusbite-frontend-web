@@ -34,7 +34,7 @@ export default function RegisterPage() {
 
 	return (
 		<div className="narrow">
-			<PageHeader title="Create your student account" subtitle="Reserve discounted surplus food from campus vendors." />
+			<PageHeader title="Create your customer account" subtitle="Reserve discounted surplus food from campus vendors." />
 			<form onSubmit={form.handleSubmit} noValidate aria-label="Create account">
 				<FormErrorSummary {...form} />
 				<TextField label="Full name" autoComplete="name" required {...form.field('name')} />
