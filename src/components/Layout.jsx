@@ -2,6 +2,7 @@ import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { useAuth } from "../auth/AuthContext";
 import Button from "./Button";
+import ThemeToggle from "./ThemeToggle";
 
 const NAV = {
 	student: [{ to: "/stores", label: "Stores" }],
@@ -115,6 +116,9 @@ export default function Layout() {
 									</li>
 								</>
 							) : null}
+							<li>
+								<ThemeToggle />
+							</li>
 						</ul>
 					</nav>
 				</div>

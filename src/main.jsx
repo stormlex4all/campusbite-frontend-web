@@ -5,6 +5,9 @@ import App from './App';
 import { AuthProvider } from './auth/AuthContext';
 import '@fontsource-variable/inter';
 import './styles/global.css';
+import { applyTheme, getThemeChoice } from './theme';
+
+applyTheme(getThemeChoice());
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

@@ -1,5 +1,6 @@
 /* CampusBite design tokens: deep forest green, soft lavender-mint backdrop, Inter type.
-   Text colours are chosen for WCAG AA contrast (4.5:1); form borders for 3:1. */
+   Text colours are chosen for WCAG AA contrast (4.5:1); form borders for 3:1.
+   The dark values below apply when <html data-theme="dark"> (set by src/theme.js and index.html). */
 :root {
 	--page-bg: linear-gradient(160deg, #f4ecfb 0%, #eef0fa 42%, #e3f3ec 100%);
 	--bg: #f1ecf9;
@@ -32,35 +33,33 @@
 	color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-	:root {
-		--page-bg: linear-gradient(160deg, #17121f 0%, #0f1512 45%, #0c1a14 100%);
-		--bg: #1f1a2b;
-		--surface: #18211b;
-		--panel: rgba(24, 33, 27, .82);
-		--field-bg: #202b24;
-		--text: #eef3ef;
-		--muted: #b7c3bb;
-		--border: #34423a;
-		--border-strong: #4f6056;
-		--input-border: #8a9a90;
-		--brand: #6fd6a2;
-		--brand-dark: #9ae6bd;
-		--brand-contrast: #07251a;
-		--brand-soft: #1c3a2d;
-		--accent: #6fd6a2;
-		--danger: #ff8f8f;
-		--danger-bg: #3a1618;
-		--success: #7fd89f;
-		--success-bg: #163222;
-		--warning: #f0c75e;
-		--warning-bg: #3a2e0c;
-		--info: #8cc4f5;
-		--info-bg: #11283d;
-		--focus: #b4a2ff;
-		--shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 10px 28px rgba(0, 0, 0, .25);
-		color-scheme: dark;
-	}
+:root[data-theme='dark'] {
+	--page-bg: linear-gradient(160deg, #17121f 0%, #0f1512 45%, #0c1a14 100%);
+	--bg: #1f1a2b;
+	--surface: #18211b;
+	--panel: rgba(24, 33, 27, .82);
+	--field-bg: #202b24;
+	--text: #eef3ef;
+	--muted: #b7c3bb;
+	--border: #34423a;
+	--border-strong: #4f6056;
+	--input-border: #8a9a90;
+	--brand: #6fd6a2;
+	--brand-dark: #9ae6bd;
+	--brand-contrast: #07251a;
+	--brand-soft: #1c3a2d;
+	--accent: #6fd6a2;
+	--danger: #ff8f8f;
+	--danger-bg: #3a1618;
+	--success: #7fd89f;
+	--success-bg: #163222;
+	--warning: #f0c75e;
+	--warning-bg: #3a2e0c;
+	--info: #8cc4f5;
+	--info-bg: #11283d;
+	--focus: #b4a2ff;
+	--shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 10px 28px rgba(0, 0, 0, .25);
+	color-scheme: dark;
 }
 
 *,
@@ -580,10 +579,8 @@ legend {
 	color: #fff;
 }
 
-@media (prefers-color-scheme: dark) {
-	.btn-danger {
-		color: #1c0507;
-	}
+:root[data-theme='dark'] .btn-danger {
+	color: #1c0507;
 }
 
 .btn-ghost {
@@ -883,4 +880,31 @@ fieldset.field legend {
 
 .choice input {
 	width: auto;
+}
+/* Light / Dark / System switch in the header */
+.theme-toggle {
+	display: inline-flex;
+	padding: 3px;
+	gap: 2px;
+	background: var(--bg);
+	border: 1px solid var(--border-strong);
+	border-radius: 999px;
+}
+
+.theme-toggle button {
+	min-height: 36px;
+	padding: .2rem .8rem;
+	font: inherit;
+	font-size: .875rem;
+	font-weight: 600;
+	color: var(--text);
+	background: transparent;
+	border: 0;
+	border-radius: 999px;
+	cursor: pointer;
+}
+
+.theme-toggle button[aria-pressed='true'] {
+	background: var(--brand);
+	color: var(--brand-contrast);
 }
