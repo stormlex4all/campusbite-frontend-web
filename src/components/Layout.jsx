@@ -5,7 +5,10 @@ import Button from "./Button";
 import ThemeToggle from "./ThemeToggle";
 
 const NAV = {
-	student: [{ to: "/stores", label: "Stores" }],
+	student: [
+		{ to: "/offers", label: "Offers" },
+		{ to: "/stores", label: "Stores" },
+	],
 	vendor: [
 		{ to: "/my-store", label: "My store" },
 		{ to: "/menu", label: "Menu items" },

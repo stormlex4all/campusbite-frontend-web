@@ -62,19 +62,20 @@ describe('sign in (features 1 and 12)', () => {
 		expect(localStorage.getItem('campusbite.refreshToken')).toBeNull();
 	});
 
-	test('student signs in and lands on the stores page', async () => {
+	test('student signs in and lands on the offers page', async () => {
 		mockFetch({
 			...META,
 			'POST /auth/login': { user: student, tokens: tokens(1) },
 			'GET /vendors': () => new Response(JSON.stringify({ success: true, data: [{ id: 'st1', storeName: 'Campus Cafe', building: 'Main Building' }], meta: { total: 1, page: 1, totalPages: 1 } })),
+			'GET /listings': () => new Response(JSON.stringify({ success: true, data: [], meta: { total: 0, page: 1, totalPages: 1 } })),
 		});
 		const user = userEvent.setup();
 		renderApp('/login');
 		await user.type(screen.getByLabelText(/^Email/), 'sam@rdpolytech.ca');
 		await user.type(screen.getByLabelText(/^Password/), 'Password123');
 		await user.click(screen.getByRole('button', { name: 'Sign in' }));
-		expect(await screen.findByRole('heading', { level: 1, name: 'Campus stores' })).toBeInTheDocument();
-		expect(await screen.findByRole('link', { name: 'Campus Cafe' })).toBeInTheDocument();
+		expect(await screen.findByRole('heading', { level: 1, name: 'Offers' })).toBeInTheDocument();
+		expect(screen.getByRole('link', { name: 'Stores' })).toBeInTheDocument();
 		expect(localStorage.getItem('campusbite.refreshToken')).toBe(tokens(1).refreshToken);
 	});
 });
@@ -115,9 +116,10 @@ describe('route guards (feature 1: roles)', () => {
 			'POST /auth/refresh': { user: student, tokens: tokens(2) },
 			'GET /auth/me': { user: student },
 			'GET /vendors': () => new Response(JSON.stringify({ success: true, data: [], meta: { total: 0, page: 1, totalPages: 1 } })),
+			'GET /listings': () => new Response(JSON.stringify({ success: true, data: [], meta: { total: 0, page: 1, totalPages: 1 } })),
 		});
 		renderApp('/admin/users');
-		expect(await screen.findByRole('heading', { level: 1, name: 'Campus stores' })).toBeInTheDocument();
+		expect(await screen.findByRole('heading', { level: 1, name: 'Offers' })).toBeInTheDocument();
 		expect(screen.queryByRole('link', { name: 'Audit log' })).not.toBeInTheDocument();
 	});
 

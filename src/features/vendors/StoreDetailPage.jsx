@@ -21,7 +21,9 @@ function AvailableNow({ storeId }) {
 						<li key={l.id}>
 							<Carousel images={l.images} label={`Photos of ${l.title}`} />
 							<div>
-								<h3>{l.title}</h3>
+								<h3>
+									<Link to={`/offers/${l.id}`}>{l.title}</Link>
+								</h3>
 								{l.description && <p>{l.description}</p>}
 								<p>
 									<strong>{money(l.price)}</strong> · {l.quantityAvailable} left

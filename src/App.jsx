@@ -6,6 +6,8 @@ import NotFoundPage from './pages/NotFoundPage';
 import LoginPage from './features/auth/LoginPage';
 import RegisterPage from './features/auth/RegisterPage';
 import AccountPage from './features/auth/AccountPage';
+import OffersPage from './features/offers/OffersPage';
+import OfferDetailPage from './features/offers/OfferDetailPage';
 import StoreListPage from './features/vendors/StoreListPage';
 import StoreDetailPage from './features/vendors/StoreDetailPage';
 import VendorProfilePage from './features/vendors/VendorProfilePage';
@@ -33,6 +35,8 @@ export default function App() {
 
 				<Route element={<RequireAuth />}>
 					<Route path="account" element={<AccountPage />} />
+					<Route path="offers" element={<OffersPage />} />
+					<Route path="offers/:id" element={<OfferDetailPage />} />
 					<Route path="stores" element={<StoreListPage />} />
 					<Route path="stores/:id" element={<StoreDetailPage />} />
 
