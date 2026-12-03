@@ -5,6 +5,7 @@ import PageHeader from '../../components/PageHeader';
 import QueryState from '../../components/QueryState';
 import Alert from '../../components/Alert';
 import Carousel from '../../components/Carousel';
+import DietaryInfo from '../dietary/DietaryInfo';
 import { formatDateTime, money } from '../../utils';
 import { OpeningHoursList } from './OpeningHours';
 
@@ -29,6 +30,7 @@ function AvailableNow({ storeId }) {
 									<strong>{money(l.price)}</strong> · {l.quantityAvailable} left
 								</p>
 								<p className="muted">Pickup {formatDateTime(l.pickupStart)} to {formatDateTime(l.pickupEnd)}</p>
+								<DietaryInfo dietary={l.dietary} />
 							</div>
 						</li>
 					))}

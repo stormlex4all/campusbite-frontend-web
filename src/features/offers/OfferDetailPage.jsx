@@ -5,6 +5,7 @@ import PageHeader from '../../components/PageHeader';
 import QueryState from '../../components/QueryState';
 import Alert from '../../components/Alert';
 import Carousel from '../../components/Carousel';
+import DietaryInfo from '../dietary/DietaryInfo';
 import { formatDateTime, money } from '../../utils';
 
 export default function OfferDetailPage() {
@@ -33,6 +34,10 @@ export default function OfferDetailPage() {
 						<p>
 							<strong>{money(offer.price)}</strong> · {offer.quantityAvailable} left
 						</p>
+						<section className="card" aria-labelledby="food-h">
+							<h2 id="food-h">Dietary and allergen information</h2>
+							<DietaryInfo dietary={offer.dietary} storeName={offer.store.name} />
+						</section>
 						<section className="card" aria-labelledby="pickup-h">
 							<h2 id="pickup-h">Pickup</h2>
 							<p>

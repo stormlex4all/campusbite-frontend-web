@@ -48,7 +48,7 @@ describe('menu items (recurring items)', () => {
 		await user.type(screen.getByLabelText(/^Usual price/), '6.5');
 		await user.click(screen.getByRole('button', { name: 'Add menu item' }));
 		await screen.findByRole('heading', { level: 1, name: 'Edit menu item' });
-		expect(calls.find((c) => c.method === 'POST' && c.path === '/vendor/menu-items').body).toEqual({ name: 'Butter Wrap', description: '', defaultPrice: 6.5 });
+		expect(calls.find((c) => c.method === 'POST' && c.path === '/vendor/menu-items').body).toEqual({ name: 'Butter Wrap', description: '', defaultPrice: 6.5, dietary: { tags: [], allergenNotes: '' } });
 		expect(await screen.findByRole('heading', { name: 'Photos' })).toBeInTheDocument();
 	});
 

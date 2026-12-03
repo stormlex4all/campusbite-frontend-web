@@ -12,14 +12,17 @@ import FormErrorSummary from '../../components/FormErrorSummary';
 import { TextAreaField, TextField } from '../../components/fields';
 import ImageManager from './ImageManager';
 import PhotoPicker from './PhotoPicker';
+import DietaryFields from '../dietary/DietaryFields';
+import { dietaryBody, dietaryInitial, mapDietaryField, validateDietary } from '../dietary/dietaryTags';
 
 function ItemForm({ item, onSaved, queue = [], children }) {
 	const form = useForm({
-		initialValues: { name: item?.name || '', description: item?.description || '', defaultPrice: item ? String(item.defaultPrice) : '' },
-		fieldOrder: ['name', 'defaultPrice', 'description'],
-		validate: (v) => validateAll({ name: rules.itemName, description: rules.itemDescription, defaultPrice: rules.itemPrice }, v),
+		initialValues: { name: item?.name || '', description: item?.description || '', defaultPrice: item ? String(item.defaultPrice) : '', ...dietaryInitial(item) },
+		mapServerField: mapDietaryField,
+		fieldOrder: ['name', 'defaultPrice', 'description', 'dietaryTags', 'allergenNotes'],
+		validate: (v) => ({ ...validateAll({ name: rules.itemName, description: rules.itemDescription, defaultPrice: rules.itemPrice }, v), ...validateDietary(v) }),
 		onSubmit: async (v) => {
-			const body = { name: v.name.trim(), description: v.description.trim(), defaultPrice: Number(v.defaultPrice) };
+			const body = { name: v.name.trim(), description: v.description.trim(), defaultPrice: Number(v.defaultPrice), dietary: dietaryBody(v) };
 			if (item) return onSaved(await menuApi.update(item.id, body), false);
 			let created = await menuApi.create(body);
 			const failed = [];
@@ -39,6 +42,7 @@ function ItemForm({ item, onSaved, queue = [], children }) {
 			<TextField label="Item name" required {...form.field('name')} />
 			<TextField label="Usual price ($)" required inputMode="decimal" hint="Used when you list this item. You can change it per listing." {...form.field('defaultPrice')} />
 			<TextAreaField label="Description" hint="Ingredients, size, anything customers should know (up to 500 characters)." {...form.field('description')} />
+			<DietaryFields form={form} />
 			{children}
 			<Button type="submit" loading={form.submitting} loadingText="Saving">
 				{item ? 'Save changes' : 'Add menu item'}

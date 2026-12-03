@@ -10,6 +10,8 @@ import Button from '../../components/Button';
 import { SelectField, TextField } from '../../components/fields';
 import { formatDateTime, money } from '../../utils';
 import { PICKUP_OPTIONS, pickupRange } from './pickupPresets';
+import DietaryInfo from '../dietary/DietaryInfo';
+import { DIETARY_TAGS } from '../dietary/dietaryTags';
 
 /** A price the customer typed: '' means no limit, a number is the limit, null means it is not a usable price. */
 function parsePrice(text) {
@@ -25,6 +27,7 @@ export default function OffersPage() {
 	const [vendorId, setVendorId] = useState(params.get('vendorId') || '');
 	const [priceText, setPriceText] = useState(params.get('maxPrice') || '');
 	const [pickup, setPickup] = useState(params.get('pickup') || '');
+	const [dietary, setDietary] = useState(() => (params.get('dietary') || '').split(',').filter((t) => DIETARY_TAGS.some((d) => d.value === t)));
 	const [page, setPage] = useState(Number(params.get('page')) || 1);
 
 	const search = useDebounce(q.trim(), 300);
@@ -39,25 +42,31 @@ export default function OffersPage() {
 		if (vendorId) next.vendorId = vendorId;
 		if (maxPrice) next.maxPrice = String(maxPrice);
 		if (pickup) next.pickup = pickup;
+		if (dietary.length) next.dietary = dietary.join(',');
 		if (page > 1) next.page = String(page);
 		if (new URLSearchParams(next).toString() !== params.toString()) setParams(next, { replace: true });
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [search, vendorId, maxPrice, pickup, page]);
+	}, [search, vendorId, maxPrice, pickup, dietary, page]);
 
 	const stores = useAsync(() => storesApi.list({ limit: 100 }), []);
 	const { data, error, loading, reload } = useAsync(
-		() => offersApi.search({ q: search, vendorId, maxPrice: maxPrice || undefined, ...pickupRange(pickup), page, limit: 12 }),
-		[search, vendorId, maxPrice, pickup, page],
+		() => offersApi.search({ q: search, vendorId, maxPrice: maxPrice || undefined, dietary: dietary.join(',') || undefined, ...pickupRange(pickup), page, limit: 12 }),
+		[search, vendorId, maxPrice, pickup, dietary, page],
 	);
 	const items = data?.data || [];
 	const total = data?.meta?.total ?? 0;
-	const filtered = Boolean(search || vendorId || maxPrice || pickup);
+	const filtered = Boolean(search || vendorId || maxPrice || pickup || dietary.length);
 
 	const change = (setter) => (e) => {
 		setter(e.target.value);
 		setPage(1);
 	};
+	const toggleDietary = (value) => {
+		setDietary((list) => (list.includes(value) ? list.filter((t) => t !== value) : [...list, value]));
+		setPage(1);
+	};
 	const clear = () => {
+		setDietary([]);
 		setQ('');
 		setVendorId('');
 		setPriceText('');
@@ -78,6 +87,17 @@ export default function OffersPage() {
 				/>
 				<TextField label="Maximum price ($)" inputMode="decimal" value={priceText} onChange={change(setPriceText)} error={priceError} placeholder="e.g. 5" />
 				<SelectField label="Pickup time" value={pickup} onChange={change(setPickup)} options={PICKUP_OPTIONS} />
+				<fieldset className="field">
+					<legend>Dietary</legend>
+					<p className="hint">Shows only offers whose store has stated every tag you tick. Offers with no dietary information are left out, because unknown is not a match.</p>
+					<div className="tags-choice">
+						{DIETARY_TAGS.map((t) => (
+							<label key={t.value} className="choice">
+								<input type="checkbox" checked={dietary.includes(t.value)} onChange={() => toggleDietary(t.value)} /> {t.label}
+							</label>
+						))}
+					</div>
+				</fieldset>
 				<div className="actions">
 					<Button variant="secondary" onClick={clear} disabled={!filtered && !priceText}>
 						Clear filters
@@ -95,7 +115,7 @@ export default function OffersPage() {
 				error={error}
 				onRetry={reload}
 				empty={!loading && !error && items.length === 0}
-				emptyMessage={filtered ? 'No offers match these filters. Try a higher price, a different pickup time or another store, or clear the filters.' : 'There are no offers right now. Check back soon.'}
+				emptyMessage={filtered ? 'No offers match these filters. Try a higher price, a different pickup time, fewer dietary tags or another store, or clear the filters. Stores that have not stated their dietary details do not appear when you choose a dietary tag.' : 'There are no offers right now. Check back soon.'}
 				loadingLabel="Loading offers"
 			>
 				<ul className="card-grid">
@@ -113,6 +133,7 @@ export default function OffersPage() {
 							<p className="muted">
 								Pickup {formatDateTime(o.pickupStart)} to {formatDateTime(o.pickupEnd)}
 							</p>
+							<DietaryInfo dietary={o.dietary} />
 						</li>
 					))}
 				</ul>
