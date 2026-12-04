@@ -214,6 +214,72 @@ describe('My Reservations', () => {
 	});
 });
 
+describe('cancelling a reservation (Feature 7)', () => {
+	const open = (over = {}) => reservation({ canCancel: true, cancelUntil: end, ...over });
+
+	test('asks for confirmation, explains the cutoff, then cancels: the QR goes and the status shows cancelled', async () => {
+		const { calls } = mockFetch({ ...signedIn(), 'GET /reservations/r1': open(), 'POST /reservations/r1/cancel': () => json(200, { success: true, data: open({ status: 'cancelled', canCancel: false, cancelledAt: new Date().toISOString() }) }) });
+		const user = userEvent.setup();
+		renderApp('/reservations/r1');
+		expect(await screen.findByText(/You can cancel until the pickup window ends/)).toBeInTheDocument();
+		expect(screen.getByRole('img', { name: /QR code/ })).toBeInTheDocument();
+		await user.click(screen.getByRole('button', { name: 'Cancel reservation' }));
+
+		const dialog = await screen.findByRole('dialog', { name: 'Cancel this reservation?' });
+		expect(within(dialog).getByText(/someone else can have the food/)).toBeInTheDocument();
+		expect(within(dialog).getByText(/go back on offer for other customers/)).toBeInTheDocument();
+		expect(calls.some((c) => c.path === '/reservations/r1/cancel')).toBe(false); // nothing happens until confirmed
+
+		await user.click(within(dialog).getByRole('button', { name: 'Yes, cancel reservation' }));
+		expect(await screen.findByText(/Your reservation was cancelled/)).toBeInTheDocument();
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+		expect(screen.queryByRole('img', { name: /QR code/ })).not.toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: 'Cancel reservation' })).not.toBeInTheDocument();
+		expect(screen.getByText('Cancelled')).toBeInTheDocument();
+	});
+
+	test('"Keep reservation" closes the dialog and changes nothing', async () => {
+		const { calls } = mockFetch({ ...signedIn(), 'GET /reservations/r1': open() });
+		const user = userEvent.setup();
+		renderApp('/reservations/r1');
+		await user.click(await screen.findByRole('button', { name: 'Cancel reservation' }));
+		await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Keep reservation' }));
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+		expect(calls.some((c) => c.path === '/reservations/r1/cancel')).toBe(false);
+	});
+
+	test('when the window ended while the dialog was open, it says so and the button goes away', async () => {
+		let reads = 0;
+		mockFetch({
+			...signedIn(),
+			'GET /reservations/r1': () => json(200, { success: true, data: (reads += 1) === 1 ? open() : open({ canCancel: false }) }),
+			'POST /reservations/r1/cancel': () => failure(409, 'CANCELLATION_CUTOFF_PASSED', 'This reservation can no longer be cancelled, because its pickup window has ended.'),
+		});
+		const user = userEvent.setup();
+		renderApp('/reservations/r1');
+		await user.click(await screen.findByRole('button', { name: 'Cancel reservation' }));
+		await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Yes, cancel reservation' }));
+		expect((await screen.findAllByText(/can no longer be cancelled/)).length).toBeGreaterThan(0);
+		await waitFor(() => expect(screen.queryByRole('button', { name: 'Cancel reservation' })).not.toBeInTheDocument());
+	});
+
+	test('a failed request keeps the dialog open with the message', async () => {
+		mockFetch({ ...signedIn(), 'GET /reservations/r1': open(), 'POST /reservations/r1/cancel': () => failure(500, 'INTERNAL_ERROR', 'Something went wrong on our side.') });
+		const user = userEvent.setup();
+		renderApp('/reservations/r1');
+		await user.click(await screen.findByRole('button', { name: 'Cancel reservation' }));
+		await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Yes, cancel reservation' }));
+		expect(await within(screen.getByRole('dialog')).findByText('Something went wrong on our side.')).toBeInTheDocument();
+	});
+
+	test('no cancel button once the pickup window has ended, and none on a cancelled reservation', async () => {
+		mockFetch({ ...signedIn(), 'GET /reservations/r1': open({ canCancel: false }), 'GET /reservations/r2': open({ id: 'r2', status: 'cancelled', canCancel: false }) });
+		renderApp('/reservations/r1');
+		expect(await screen.findByText(/pickup window has ended/)).toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: 'Cancel reservation' })).not.toBeInTheDocument();
+	});
+});
+
 describe('the vendor sets the limit per reservation', () => {
 	const listing = { id: 'l1', source: 'one_off', title: 'Soup', description: '', price: 4.5, quantityTotal: 10, quantityAvailable: 10, quantityReserved: 0, maxPerReservation: 10, pickupStart: start, pickupEnd: end, status: 'active', state: 'live', images: [], dietary: { tags: [], allergenNotes: '' } };
 	const vendorRoutes = () => ({ ...signedIn(vendorUser), 'GET /meta/options': { images: { maxMb: 2, maxPerItem: 3, types: [] } } });

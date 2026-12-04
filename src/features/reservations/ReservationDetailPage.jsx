@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { reservationsApi } from '../../api/endpoints';
 import useAsync from '../../hooks/useAsync';
@@ -5,13 +6,17 @@ import PageHeader from '../../components/PageHeader';
 import QueryState from '../../components/QueryState';
 import Alert from '../../components/Alert';
 import { formatDateTime, money } from '../../utils';
+import CancelReservation from './CancelReservation';
 import PickupQr from './PickupQr';
 import { STATUS_LABELS } from './reservation';
 
 export default function ReservationDetailPage() {
 	const { id } = useParams();
 	const location = useLocation();
-	const { data: r, error, loading, reload } = useAsync(() => reservationsApi.get(id), [id]);
+	const { data: loaded, error, loading, reload } = useAsync(() => reservationsApi.get(id), [id]);
+	const [updated, setUpdated] = useState(null); // the reservation after the customer cancelled it
+	const [notice, setNotice] = useState({ tone: '', text: '' });
+	const r = updated && updated.id === loaded?.id ? updated : loaded;
 
 	if (error?.status === 404) {
 		return (
@@ -27,9 +32,10 @@ export default function ReservationDetailPage() {
 		<QueryState loading={loading} error={error} onRetry={reload} loadingLabel="Loading reservation">
 			{r && (
 				<>
-					<PageHeader title={location.state?.justReserved ? 'Reserved!' : `Reservation: ${r.title}`} subtitle={r.title} documentTitle={`Reservation: ${r.title}`} />
+					<PageHeader title={location.state?.justReserved && r.status === 'active' ? 'Reserved!' : `Reservation: ${r.title}`} subtitle={r.title} documentTitle={`Reservation: ${r.title}`} />
 					<div className="stack">
-						{location.state?.justReserved && (
+						{notice.text && <Alert tone={notice.tone}>{notice.text}</Alert>}
+						{location.state?.justReserved && r.status === 'active' && (
 							<Alert tone="success" title="Your food is reserved">
 								Show the pickup code below at the counter and pay then. You can find it again any time under Reservations.
 							</Alert>
@@ -67,6 +73,23 @@ export default function ReservationDetailPage() {
 								</dd>
 							</dl>
 							{r.pickup.instructions && <p>{r.pickup.instructions}</p>}
+							{r.status === 'active' && r.canCancel && (
+								<>
+									<p className="hint">No longer interested? Cancel so someone else can have the food. You can cancel until the pickup window ends, {formatDateTime(r.cancelUntil)}.</p>
+									<CancelReservation
+										reservation={r}
+										onCancelled={(done) => {
+											setUpdated(done);
+											setNotice({ tone: 'success', text: `Your reservation was cancelled. ${done.quantity} × ${done.title} went back on offer.` });
+										}}
+										onTooLate={(message) => {
+											setNotice({ tone: 'warning', text: message });
+											reload();
+										}}
+									/>
+								</>
+							)}
+							{r.status === 'active' && !r.canCancel && <p className="hint">This reservation can no longer be cancelled, because its pickup window has ended.</p>}
 						</section>
 						<p>
 							<Link to="/reservations">← Back to reservations</Link>

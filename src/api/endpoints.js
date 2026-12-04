@@ -37,6 +37,7 @@ export const reservationsApi = {
 	create: (body) => data(api.post('/reservations', body)),
 	list: (params) => api.get('/reservations', { params: clean(params) }),
 	get: (id) => data(api.get(`/reservations/${id}`)),
+	cancel: (id) => data(api.post(`/reservations/${id}/cancel`)),
 };
 
 export const vendorProfileApi = {
