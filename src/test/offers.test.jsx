@@ -140,7 +140,7 @@ describe('offer details', () => {
 		renderApp('/offers/o1');
 		expect(await screen.findByRole('heading', { level: 1, name: 'Veggie Wrap' })).toBeInTheDocument();
 		expect(screen.getByText('Fresh and crunchy')).toBeInTheDocument();
-		expect(screen.getByText(/\$4\.50/)).toBeInTheDocument();
+		expect(screen.getAllByText(/\$4\.50/).length).toBeGreaterThan(0); // the price, and the total in the reserve form
 		expect(screen.getByText(/Counter 2/)).toBeInTheDocument();
 		expect(screen.getByText('Ask for Sam')).toBeInTheDocument();
 		expect(screen.getByRole('link', { name: 'Campus Cafe' })).toHaveAttribute('href', '/stores/st1');

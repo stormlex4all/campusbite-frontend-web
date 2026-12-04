@@ -5,7 +5,7 @@ import Alert from '../../components/Alert';
 import Button from '../../components/Button';
 import { SelectField } from '../../components/fields';
 import { formatDateTime, money } from '../../utils';
-import { DEFAULT_MAX_PER_RESERVATION, termsOf, totalFor } from './reservation';
+import { MAX_RESERVATION_QUANTITY, termsOf, totalFor } from './reservation';
 
 /**
  * Choose portions, review the total and pickup window, and confirm. The price and window shown here are sent
@@ -14,7 +14,7 @@ import { DEFAULT_MAX_PER_RESERVATION, termsOf, totalFor } from './reservation';
  */
 export default function ReserveForm({ offer, onOfferChange, onStockChanged }) {
 	const navigate = useNavigate();
-	const max = Math.max(1, Math.min(offer.quantityAvailable, offer.maxPerReservation ?? DEFAULT_MAX_PER_RESERVATION));
+	const max = Math.max(1, Math.min(offer.quantityAvailable, MAX_RESERVATION_QUANTITY));
 	const [quantity, setQuantity] = useState(1);
 	const [busy, setBusy] = useState(false);
 	const [problem, setProblem] = useState(null); // { tone, message, link? }
@@ -34,9 +34,9 @@ export default function ReserveForm({ offer, onOfferChange, onStockChanged }) {
 				const current = err.details?.find((d) => d.current)?.current;
 				if (current) onOfferChange(current);
 				setProblem({ tone: 'warning', title: 'This offer has changed', message: 'The price or pickup time changed while you were looking. Check the new details below, then confirm again if they still suit you.' });
-			} else if (err.code === 'NOT_ENOUGH_PORTIONS' || err.code === 'SOLD_OUT' || err.code === 'QUANTITY_LIMIT_EXCEEDED') {
+			} else if (err.code === 'NOT_ENOUGH_PORTIONS' || err.code === 'SOLD_OUT') {
 				onStockChanged();
-				setProblem({ tone: 'error', title: err.code === 'SOLD_OUT' ? 'Sold out' : err.code === 'QUANTITY_LIMIT_EXCEEDED' ? 'Too many portions' : 'Not enough portions left', message: err.message, link: err.code === 'SOLD_OUT' });
+				setProblem({ tone: 'error', title: err.code === 'SOLD_OUT' ? 'Sold out' : 'Not enough portions left', message: err.message, link: err.code === 'SOLD_OUT' });
 			} else if (err.code === 'OFFER_UNAVAILABLE' || err.code === 'OFFER_NOT_FOUND') {
 				setProblem({ tone: 'error', title: 'No longer available', message: err.message, link: true });
 			} else {
@@ -59,7 +59,6 @@ export default function ReserveForm({ offer, onOfferChange, onStockChanged }) {
 					label="Portions"
 					value={String(chosen)}
 					onChange={(e) => setQuantity(Number(e.target.value))}
-					hint={max === offer.maxPerReservation && max < offer.quantityAvailable ? `The store allows up to ${max} per reservation.` : undefined}
 					options={Array.from({ length: max }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }))}
 				/>
 				<dl className="summary">

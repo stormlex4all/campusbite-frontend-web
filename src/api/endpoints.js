@@ -32,6 +32,13 @@ export const offersApi = {
 	get: (id) => data(api.get(`/listings/${id}`)),
 };
 
+/** The customer's reservations: reserve portions, My Reservations, one reservation (with its pickup code). */
+export const reservationsApi = {
+	create: (body) => data(api.post('/reservations', body)),
+	list: (params) => api.get('/reservations', { params: clean(params) }),
+	get: (id) => data(api.get(`/reservations/${id}`)),
+};
+
 export const vendorProfileApi = {
 	get: () => data(api.get('/vendor/profile')),
 	update: (body) => data(api.patch('/vendor/profile', body)),

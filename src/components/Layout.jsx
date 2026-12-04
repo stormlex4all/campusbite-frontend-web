@@ -8,6 +8,7 @@ const NAV = {
 	customer: [
 		{ to: "/offers", label: "Offers" },
 		{ to: "/stores", label: "Stores" },
+		{ to: "/reservations", label: "Reservations" },
 	],
 	vendor: [
 		{ to: "/my-store", label: "My store" },

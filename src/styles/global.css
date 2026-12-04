@@ -973,3 +973,46 @@ fieldset.field .hint {
 	font-weight: 400;
 	margin-bottom: .25rem;
 }
+
+/* Reservations (Feature 6) and the pickup QR code (Feature 14) */
+.summary {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: .35rem 1.25rem;
+	margin: 0 0 1rem;
+}
+
+.summary dt {
+	font-weight: 650;
+}
+
+.summary dd {
+	margin: 0;
+}
+
+.pickup-code {
+	font-size: 2rem;
+	font-weight: 700;
+	letter-spacing: .15em;
+	font-variant-numeric: tabular-nums;
+	margin: .25rem 0 1rem;
+}
+
+.code-inline {
+	letter-spacing: .08em;
+}
+
+.pickup-qr {
+	margin: 0;
+	display: grid;
+	gap: .5rem;
+	justify-items: start;
+}
+
+.pickup-qr [role="img"] {
+	background: #fff;
+	padding: .5rem;
+	border-radius: var(--radius);
+	border: 1px solid var(--border-strong);
+	line-height: 0;
+}

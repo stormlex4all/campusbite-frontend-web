@@ -8,6 +8,8 @@ import RegisterPage from './features/auth/RegisterPage';
 import AccountPage from './features/auth/AccountPage';
 import OffersPage from './features/offers/OffersPage';
 import OfferDetailPage from './features/offers/OfferDetailPage';
+import ReservationsPage from './features/reservations/ReservationsPage';
+import ReservationDetailPage from './features/reservations/ReservationDetailPage';
 import StoreListPage from './features/vendors/StoreListPage';
 import StoreDetailPage from './features/vendors/StoreDetailPage';
 import VendorProfilePage from './features/vendors/VendorProfilePage';
@@ -39,6 +41,8 @@ export default function App() {
 					<Route element={<RequireRole roles={['customer']} />}>
 						<Route path="offers" element={<OffersPage />} />
 						<Route path="offers/:id" element={<OfferDetailPage />} />
+						<Route path="reservations" element={<ReservationsPage />} />
+						<Route path="reservations/:id" element={<ReservationDetailPage />} />
 						<Route path="stores" element={<StoreListPage />} />
 						<Route path="stores/:id" element={<StoreDetailPage />} />
 					</Route>

@@ -1,5 +1,5 @@
-/** The limit per reservation when an offer does not state one (the vendor can set it per listing; the server enforces it). */
-export const DEFAULT_MAX_PER_RESERVATION = 10;
+/** The most portions one reservation can take (the server enforces the same limit). */
+export const MAX_RESERVATION_QUANTITY = 10;
 
 /** price x quantity in whole cents, so $4.50 x 3 is exactly $13.50. */
 export const totalFor = (price, quantity) => (Math.round(price * 100) * quantity) / 100;
