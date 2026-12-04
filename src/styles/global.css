@@ -908,3 +908,68 @@ fieldset.field legend {
 	background: var(--brand);
 	color: var(--brand-contrast);
 }
+
+/* Dietary and allergen information (Feature 5): always words, never colour alone */
+.dietary dl {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: .25rem .75rem;
+	margin: .5rem 0;
+}
+
+.dietary dt {
+	font-weight: 600;
+}
+
+.dietary dd {
+	margin: 0;
+}
+
+.tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: .35rem;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.tag {
+	padding: .1rem .6rem;
+	border-radius: 999px;
+	font-size: .85rem;
+	font-weight: 600;
+	color: var(--brand);
+	background: var(--brand-soft);
+	border: 1px solid var(--brand);
+}
+
+.unknown {
+	color: var(--muted);
+	font-style: italic;
+}
+
+.filters fieldset.field {
+	grid-column: 1 / -1;
+	margin-bottom: 0;
+}
+
+fieldset.field legend {
+	padding: 0;
+	float: none;
+}
+
+fieldset.field .hint {
+	margin: 0 0 .5rem;
+}
+
+.tags-choice {
+	display: flex;
+	flex-wrap: wrap;
+	gap: .25rem 1.5rem;
+}
+
+.choice {
+	font-weight: 400;
+	margin-bottom: .25rem;
+}

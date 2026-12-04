@@ -6,6 +6,7 @@ import PageHeader from '../../components/PageHeader';
 import QueryState from '../../components/QueryState';
 import Pagination from '../../components/Pagination';
 import { formatDateTime, money } from '../../utils';
+import { tagLabel } from '../dietary/dietaryTags';
 
 const ACTION_LABELS = {
 	'listing.created': 'Created',
@@ -21,6 +22,8 @@ const FIELD_LABELS = {
 	description: 'Description',
 	price: 'Price',
 	quantityTotal: 'Portions',
+	dietaryTags: 'Dietary tags',
+	allergenNotes: 'Allergen notes',
 	pickupStart: 'Pickup starts',
 	pickupEnd: 'Pickup ends',
 };
@@ -28,7 +31,8 @@ const FIELD_LABELS = {
 const DATE_FIELDS = new Set(['pickupStart', 'pickupEnd']);
 
 function formatValue(field, value) {
-	if (value === '' || value === null || value === undefined) return 'empty';
+	if (field === 'dietaryTags') return value.length ? value.map(tagLabel).join(', ') : 'not stated';
+	if (value === '' || value === null || value === undefined) return field === 'allergenNotes' ? 'not provided' : 'empty';
 	if (field === 'price') return money(value);
 	if (DATE_FIELDS.has(field)) return formatDateTime(value);
 	return String(value);

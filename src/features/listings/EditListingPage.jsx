@@ -10,6 +10,8 @@ import Button from '../../components/Button';
 import Alert from '../../components/Alert';
 import { TextAreaField, TextField } from '../../components/fields';
 import { toLocalInput } from '../../utils';
+import DietaryFields from '../dietary/DietaryFields';
+import { dietaryBody, dietaryInitial, mapDietaryField, validateDietary } from '../dietary/dietaryTags';
 
 const toIso = (local) => new Date(local).toISOString();
 
@@ -28,8 +30,10 @@ function EditForm({ listing }) {
 			quantityTotal: String(listing.quantityTotal),
 			pickupStart: toLocalInput(listing.pickupStart),
 			pickupEnd: toLocalInput(listing.pickupEnd),
+			...dietaryInitial(listing),
 		},
-		fieldOrder: ['title', 'price', 'description', 'quantityTotal', 'pickupStart', 'pickupEnd'],
+		mapServerField: mapDietaryField,
+		fieldOrder: ['title', 'price', 'description', 'dietaryTags', 'allergenNotes', 'quantityTotal', 'pickupStart', 'pickupEnd'],
 		validate: (v) => {
 			const errors = validateAll({ title: rules.itemName, description: rules.itemDescription, price: rules.itemPrice, quantityTotal: rules.quantity }, v);
 			if (!errors.quantityTotal && Number(v.quantityTotal) < reserved) errors.quantityTotal = `Number of portions cannot go below ${reserved}, because ${reserved} ${reserved === 1 ? 'is' : 'are'} already reserved`;
@@ -41,7 +45,7 @@ function EditForm({ listing }) {
 				else if (reserved > 0 && !sameMinute(v.pickupEnd, listing.pickupEnd) && new Date(v.pickupEnd) < new Date(listing.pickupEnd)) errors.pickupEnd = 'Portions are reserved, so the pickup can end later but not earlier';
 				if (reserved > 0 && !errors.pickupStart && !sameMinute(v.pickupStart, listing.pickupStart) && new Date(v.pickupStart) > new Date(listing.pickupStart)) errors.pickupStart = 'Portions are reserved, so the pickup can start earlier but not later';
 			}
-			return errors;
+			return { ...errors, ...validateDietary(v) };
 		},
 		onSubmit: async (v) => {
 			await listingsApi.update(listing.id, {
@@ -49,6 +53,7 @@ function EditForm({ listing }) {
 				description: v.description.trim(),
 				price: Number(v.price),
 				quantityTotal: Number(v.quantityTotal),
+				dietary: dietaryBody(v),
 				pickupStart: keepOrConvert(v.pickupStart, listing.pickupStart),
 				pickupEnd: keepOrConvert(v.pickupEnd, listing.pickupEnd),
 			});
@@ -67,6 +72,7 @@ function EditForm({ listing }) {
 			<TextField label="Item name" required {...form.field('title')} />
 			<TextField label="Price ($)" required inputMode="decimal" {...form.field('price')} />
 			<TextAreaField label="Description" {...form.field('description')} />
+			<DietaryFields form={form} />
 			<TextField label="Number of portions" required inputMode="numeric" hint={reserved > 0 ? `At least ${reserved}, the number already reserved.` : undefined} {...form.field('quantityTotal')} />
 			<TextField label="Pickup starts" type="datetime-local" required {...form.field('pickupStart')} />
 			<TextField label="Pickup ends" type="datetime-local" required hint={reserved > 0 ? 'You can move this later to extend the pickup, up to 12 hours in total.' : 'Pickup windows can be up to 12 hours long.'} {...form.field('pickupEnd')} />

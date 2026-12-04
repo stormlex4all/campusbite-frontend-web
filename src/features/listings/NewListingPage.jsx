@@ -10,6 +10,9 @@ import Button from '../../components/Button';
 import Alert from '../../components/Alert';
 import { SelectField, TextAreaField, TextField } from '../../components/fields';
 import { money } from '../../utils';
+import DietaryFields from '../dietary/DietaryFields';
+import DietaryInfo from '../dietary/DietaryInfo';
+import { dietaryBody, dietaryInitial, mapDietaryField, validateDietary } from '../dietary/dietaryTags';
 
 const toIso = (local) => new Date(local).toISOString();
 
@@ -21,6 +24,7 @@ function validate(v) {
 		Object.assign(rulesByField, { title: rules.itemName, description: rules.itemDescription, price: rules.itemPrice });
 	}
 	const errors = validateAll(rulesByField, v);
+	if (v.source !== 'menu_item') Object.assign(errors, validateDietary(v));
 	if (v.source === 'menu_item' && !v.menuItemId) errors.menuItemId = 'Choose a menu item';
 	if (!v.pickupStart) errors.pickupStart = 'Pickup start is required';
 	if (!v.pickupEnd) errors.pickupEnd = 'Pickup end is required';
@@ -35,15 +39,16 @@ function ListingForm({ menuItems }) {
 	const navigate = useNavigate();
 	const hasMenu = menuItems.length > 0;
 	const form = useForm({
-		initialValues: { source: hasMenu ? 'menu_item' : 'one_off', menuItemId: '', title: '', description: '', price: '', quantityTotal: '', pickupStart: '', pickupEnd: '' },
-		fieldOrder: ['menuItemId', 'title', 'price', 'description', 'quantityTotal', 'pickupStart', 'pickupEnd'],
+		initialValues: { source: hasMenu ? 'menu_item' : 'one_off', menuItemId: '', title: '', description: '', price: '', quantityTotal: '', pickupStart: '', pickupEnd: '', ...dietaryInitial() },
+		mapServerField: mapDietaryField,
+		fieldOrder: ['menuItemId', 'title', 'price', 'description', 'dietaryTags', 'allergenNotes', 'quantityTotal', 'pickupStart', 'pickupEnd'],
 		validate,
 		onSubmit: async (v) => {
 			const window = { quantityTotal: Number(v.quantityTotal), pickupStart: toIso(v.pickupStart), pickupEnd: toIso(v.pickupEnd) };
 			await listingsApi.create(
 				v.source === 'menu_item'
 					? { source: 'menu_item', menuItemId: v.menuItemId, ...(v.price.trim() && { price: Number(v.price) }), ...window }
-					: { source: 'one_off', title: v.title.trim(), description: v.description.trim(), price: Number(v.price), ...window },
+					: { source: 'one_off', title: v.title.trim(), description: v.description.trim(), price: Number(v.price), dietary: dietaryBody(v), ...window },
 			);
 			navigate('/listings');
 		},
@@ -74,12 +79,19 @@ function ListingForm({ menuItems }) {
 						{...form.field('menuItemId')}
 					/>
 					<TextField label="Price for this listing ($)" inputMode="decimal" hint={chosen ? `Leave empty to use the usual price, ${money(chosen.defaultPrice)}.` : 'Leave empty to use the item’s usual price.'} {...form.field('price')} />
+					{chosen && (
+						<div>
+							<p className="hint">Dietary details are copied from the menu item. To change them for this listing only, edit the listing afterwards.</p>
+							<DietaryInfo dietary={chosen.dietary} />
+						</div>
+					)}
 				</>
 			) : (
 				<>
 					<TextField label="Item name" required {...form.field('title')} />
 					<TextField label="Price ($)" required inputMode="decimal" {...form.field('price')} />
 					<TextAreaField label="Description" {...form.field('description')} />
+					<DietaryFields form={form} />
 				</>
 			)}
 			<TextField label="Number of portions" required inputMode="numeric" {...form.field('quantityTotal')} />
