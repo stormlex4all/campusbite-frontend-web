@@ -1038,3 +1038,44 @@ fieldset.field .hint {
 	border-radius: var(--radius);
 	border: 1px solid var(--border-strong);
 }
+
+/* Vendor activity summary (Feature 11) */
+.stats {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+	gap: 1rem;
+	margin: 0;
+}
+
+.stat {
+	padding: 1rem;
+}
+
+.stat dt {
+	font-weight: 600;
+}
+
+.stat dd {
+	margin: .25rem 0 0;
+	font-size: 1.75rem;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+
+.stat .hint {
+	margin: .25rem 0 0;
+	font-size: .9rem;
+	font-weight: 400;
+}
+
+.summary-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: grid;
+	gap: .75rem;
+}
+
+.stats + .hint {
+	margin-top: 1rem;
+}
