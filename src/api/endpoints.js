@@ -48,6 +48,11 @@ export const vendorReservationsApi = {
 	collect: (id) => data(api.post(`/vendor/reservations/${id}/collect`, { paymentConfirmed: true })),
 };
 
+/** The vendor's activity summary for a date range (Feature 11). Both dates are optional (YYYY-MM-DD). */
+export const vendorSummaryApi = {
+	get: (params) => data(api.get('/vendor/summary', { params: clean(params) })),
+};
+
 export const vendorProfileApi = {
 	get: () => data(api.get('/vendor/profile')),
 	update: (body) => data(api.patch('/vendor/profile', body)),
