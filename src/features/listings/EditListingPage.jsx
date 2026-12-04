@@ -17,6 +17,8 @@ const toIso = (local) => new Date(local).toISOString();
 
 /** The form shows times to the minute. An untouched time keeps its exact saved value, so saving other changes never shifts the pickup window (or shows up as a change in the history). */
 const sameMinute = (local, iso) => local === toLocalInput(iso);
+import { DEFAULT_MAX_PER_RESERVATION } from '../reservations/reservation';
+
 const keepOrConvert = (local, iso) => (sameMinute(local, iso) ? iso : toIso(local));
 
 function EditForm({ listing }) {
@@ -28,14 +30,15 @@ function EditForm({ listing }) {
 			description: listing.description,
 			price: String(listing.price),
 			quantityTotal: String(listing.quantityTotal),
+			maxPerReservation: String(listing.maxPerReservation ?? DEFAULT_MAX_PER_RESERVATION),
 			pickupStart: toLocalInput(listing.pickupStart),
 			pickupEnd: toLocalInput(listing.pickupEnd),
 			...dietaryInitial(listing),
 		},
 		mapServerField: mapDietaryField,
-		fieldOrder: ['title', 'price', 'description', 'dietaryTags', 'allergenNotes', 'quantityTotal', 'pickupStart', 'pickupEnd'],
+		fieldOrder: ['title', 'price', 'description', 'dietaryTags', 'allergenNotes', 'quantityTotal', 'maxPerReservation', 'pickupStart', 'pickupEnd'],
 		validate: (v) => {
-			const errors = validateAll({ title: rules.itemName, description: rules.itemDescription, price: rules.itemPrice, quantityTotal: rules.quantity }, v);
+			const errors = validateAll({ title: rules.itemName, description: rules.itemDescription, price: rules.itemPrice, quantityTotal: rules.quantity, maxPerReservation: rules.maxPerReservation }, v);
 			if (!errors.quantityTotal && Number(v.quantityTotal) < reserved) errors.quantityTotal = `Number of portions cannot go below ${reserved}, because ${reserved} ${reserved === 1 ? 'is' : 'are'} already reserved`;
 			if (!v.pickupStart) errors.pickupStart = 'Pickup start is required';
 			if (!v.pickupEnd) errors.pickupEnd = 'Pickup end is required';
@@ -53,6 +56,7 @@ function EditForm({ listing }) {
 				description: v.description.trim(),
 				price: Number(v.price),
 				quantityTotal: Number(v.quantityTotal),
+				maxPerReservation: Number(v.maxPerReservation),
 				dietary: dietaryBody(v),
 				pickupStart: keepOrConvert(v.pickupStart, listing.pickupStart),
 				pickupEnd: keepOrConvert(v.pickupEnd, listing.pickupEnd),
@@ -74,6 +78,7 @@ function EditForm({ listing }) {
 			<TextAreaField label="Description" {...form.field('description')} />
 			<DietaryFields form={form} />
 			<TextField label="Number of portions" required inputMode="numeric" hint={reserved > 0 ? `At least ${reserved}, the number already reserved.` : undefined} {...form.field('quantityTotal')} />
+			<TextField label="Most portions one customer can reserve" required inputMode="numeric" hint="Applies to new reservations. Reservations already made keep their portions." {...form.field('maxPerReservation')} />
 			<TextField label="Pickup starts" type="datetime-local" required {...form.field('pickupStart')} />
 			<TextField label="Pickup ends" type="datetime-local" required hint={reserved > 0 ? 'You can move this later to extend the pickup, up to 12 hours in total.' : 'Pickup windows can be up to 12 hours long.'} {...form.field('pickupEnd')} />
 			<div className="actions">

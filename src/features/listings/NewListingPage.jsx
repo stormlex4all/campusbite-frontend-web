@@ -14,10 +14,12 @@ import DietaryFields from '../dietary/DietaryFields';
 import DietaryInfo from '../dietary/DietaryInfo';
 import { dietaryBody, dietaryInitial, mapDietaryField, validateDietary } from '../dietary/dietaryTags';
 
+import { DEFAULT_MAX_PER_RESERVATION } from '../reservations/reservation';
+
 const toIso = (local) => new Date(local).toISOString();
 
 function validate(v) {
-	const rulesByField = { quantityTotal: rules.quantity };
+	const rulesByField = { quantityTotal: rules.quantity, maxPerReservation: rules.maxPerReservation };
 	if (v.source === 'menu_item') {
 		if (v.price.trim()) rulesByField.price = rules.itemPrice;
 	} else {
@@ -39,12 +41,12 @@ function ListingForm({ menuItems }) {
 	const navigate = useNavigate();
 	const hasMenu = menuItems.length > 0;
 	const form = useForm({
-		initialValues: { source: hasMenu ? 'menu_item' : 'one_off', menuItemId: '', title: '', description: '', price: '', quantityTotal: '', pickupStart: '', pickupEnd: '', ...dietaryInitial() },
+		initialValues: { source: hasMenu ? 'menu_item' : 'one_off', menuItemId: '', title: '', description: '', price: '', quantityTotal: '', maxPerReservation: String(DEFAULT_MAX_PER_RESERVATION), pickupStart: '', pickupEnd: '', ...dietaryInitial() },
 		mapServerField: mapDietaryField,
-		fieldOrder: ['menuItemId', 'title', 'price', 'description', 'dietaryTags', 'allergenNotes', 'quantityTotal', 'pickupStart', 'pickupEnd'],
+		fieldOrder: ['menuItemId', 'title', 'price', 'description', 'dietaryTags', 'allergenNotes', 'quantityTotal', 'maxPerReservation', 'pickupStart', 'pickupEnd'],
 		validate,
 		onSubmit: async (v) => {
-			const window = { quantityTotal: Number(v.quantityTotal), pickupStart: toIso(v.pickupStart), pickupEnd: toIso(v.pickupEnd) };
+			const window = { quantityTotal: Number(v.quantityTotal), maxPerReservation: Number(v.maxPerReservation), pickupStart: toIso(v.pickupStart), pickupEnd: toIso(v.pickupEnd) };
 			await listingsApi.create(
 				v.source === 'menu_item'
 					? { source: 'menu_item', menuItemId: v.menuItemId, ...(v.price.trim() && { price: Number(v.price) }), ...window }
@@ -95,6 +97,7 @@ function ListingForm({ menuItems }) {
 				</>
 			)}
 			<TextField label="Number of portions" required inputMode="numeric" {...form.field('quantityTotal')} />
+			<TextField label="Most portions one customer can reserve" required inputMode="numeric" hint="So one person cannot take every portion. You can change it later." {...form.field('maxPerReservation')} />
 			<TextField label="Pickup starts" type="datetime-local" required {...form.field('pickupStart')} />
 			<TextField label="Pickup ends" type="datetime-local" required hint="Pickup windows can be up to 12 hours long." {...form.field('pickupEnd')} />
 			<div className="actions">

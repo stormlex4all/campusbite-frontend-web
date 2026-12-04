@@ -72,6 +72,7 @@ export const rules = {
 	itemDescription: maxLength('Description', 500),
 	itemPrice: price('Price'),
 	quantity: wholeNumber('Number of portions', 1, 200),
+	maxPerReservation: wholeNumber('The limit per reservation', 1, 200),
 	imageAlt: maxLength('Photo description', 140),
 	reason: check(required('Reason'), minLength('Reason', 3), maxLength('Reason', 300)),
 };

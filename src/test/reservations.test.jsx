@@ -1,0 +1,265 @@
+import { describe, expect, test } from 'vitest';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
+import App from '../App';
+import { AuthProvider } from '../auth/AuthContext';
+import { failure, json, mockFetch, customer, vendorUser, vendorStore, tokens } from './mockApi';
+import { totalFor } from '../features/reservations/reservation';
+
+const renderApp = (path) =>
+	render(
+		<MemoryRouter initialEntries={[path]}>
+			<AuthProvider>
+				<App />
+			</AuthProvider>
+		</MemoryRouter>,
+	);
+
+const inHours = (h) => new Date(Date.now() + h * 3600e3).toISOString();
+const start = inHours(1);
+const end = inHours(3);
+const offer = (over = {}) => ({
+	id: 'o1',
+	title: 'Veggie Wrap',
+	description: 'Fresh',
+	price: 4.5,
+	quantityAvailable: 4,
+	pickupStart: start,
+	pickupEnd: end,
+	state: 'live',
+	images: [],
+	dietary: { tags: [], allergenNotes: '' },
+	store: { id: 'st1', name: 'Campus Cafe', building: 'Main Building', counterLocation: 'Counter 2', pickupInstructions: 'Ask for Sam' },
+	...over,
+});
+const reservation = (over = {}) => ({
+	id: 'r1',
+	listingId: 'o1',
+	title: 'Veggie Wrap',
+	quantity: 2,
+	unitPrice: 4.5,
+	total: 9,
+	pickupStart: start,
+	pickupEnd: end,
+	pickup: { storeName: 'Campus Cafe', building: 'Main Building', counterLocation: 'Counter 2', instructions: 'Ask for Sam' },
+	pickupCode: 'K7M2-9QXP',
+	status: 'active',
+	payment: 'at_pickup',
+	createdAt: new Date().toISOString(),
+	...over,
+});
+const signedIn = (user = customer) => {
+	localStorage.setItem('campusbite.refreshToken', tokens(1).refreshToken);
+	return { 'POST /auth/refresh': { user, tokens: tokens(2) }, 'GET /auth/me': { user, vendor: vendorStore } };
+};
+const created = (r) => json(201, { success: true, data: r });
+const page = (data) => json(200, { success: true, data, meta: { total: data.length, page: 1, totalPages: 1 } });
+
+describe('reserving food (Feature 6)', () => {
+	test('shows the total and pickup window, sends the terms the customer saw, then opens the reservation with its code and QR', async () => {
+		const { calls } = mockFetch({
+			...signedIn(),
+			'GET /listings/o1': offer(),
+			'POST /reservations': () => created(reservation()),
+			'GET /reservations/r1': reservation(),
+		});
+		const user = userEvent.setup();
+		renderApp('/offers/o1');
+		const form = await screen.findByRole('region', { name: 'Reserve' });
+		expect(within(form).getByText('$4.50')).toBeInTheDocument(); // total for one portion
+		await user.selectOptions(within(form).getByLabelText('Portions'), '3');
+		expect(within(form).getByText('$13.50')).toBeInTheDocument(); // total to pay at pickup
+		expect(within(form).getByText(/You pay at the counter/)).toBeInTheDocument();
+
+		await user.click(within(form).getByRole('button', { name: 'Confirm reservation' }));
+		expect(await screen.findByRole('heading', { level: 1, name: 'Reserved!' })).toBeInTheDocument();
+		expect(calls.find((c) => c.method === 'POST' && c.path === '/reservations').body).toEqual({ listingId: 'o1', quantity: 3, expected: { price: 4.5, pickupStart: start, pickupEnd: end } });
+		expect(screen.getByText('K7M2-9QXP')).toBeInTheDocument(); // the code stays readable as text
+		expect(screen.getByRole('img', { name: 'QR code for pickup code K7M2-9QXP' }).querySelector('svg')).toBeTruthy();
+	});
+
+	test('can only choose as many portions as are left', async () => {
+		mockFetch({ ...signedIn(), 'GET /listings/o1': offer({ quantityAvailable: 2 }) });
+		renderApp('/offers/o1');
+		const select = await screen.findByLabelText('Portions');
+		expect(within(select).getAllByRole('option').map((o) => o.textContent)).toEqual(['1', '2']);
+	});
+
+	test('the store\'s limit per reservation caps the choices, and says why', async () => {
+		mockFetch({ ...signedIn(), 'GET /listings/o1': offer({ quantityAvailable: 8, maxPerReservation: 3 }) });
+		renderApp('/offers/o1');
+		const select = await screen.findByLabelText('Portions');
+		expect(within(select).getAllByRole('option').map((o) => o.textContent)).toEqual(['1', '2', '3']);
+		expect(screen.getByText('The store allows up to 3 per reservation.')).toBeInTheDocument();
+	});
+
+	test('without a stated limit, up to 10 can be chosen', async () => {
+		mockFetch({ ...signedIn(), 'GET /listings/o1': offer({ quantityAvailable: 40 }) });
+		renderApp('/offers/o1');
+		expect(within(await screen.findByLabelText('Portions')).getAllByRole('option')).toHaveLength(10);
+	});
+
+	test('a sold out offer cannot be reserved', async () => {
+		mockFetch({ ...signedIn(), 'GET /listings/o1': offer({ quantityAvailable: 0, state: 'sold_out' }) });
+		renderApp('/offers/o1');
+		expect(await screen.findByText(/This offer is sold out/)).toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: 'Confirm reservation' })).not.toBeInTheDocument();
+	});
+
+	test('when the price or window changed, the new details replace the old and the customer must confirm again', async () => {
+		const newEnd = inHours(4);
+		let attempts = 0;
+		const { calls } = mockFetch({
+			...signedIn(),
+			'GET /listings/o1': offer(),
+			'POST /reservations': () => {
+				attempts += 1;
+				return attempts === 1
+					? failure(409, 'LISTING_TERMS_CHANGED', 'The price or pickup time of this offer has changed.', [{ field: 'offer', message: 'The offer has changed.', current: offer({ price: 6, pickupEnd: newEnd }) }])
+					: created(reservation({ unitPrice: 6, total: 6, quantity: 1, pickupEnd: newEnd }));
+			},
+			'GET /reservations/r1': reservation({ unitPrice: 6, total: 6, quantity: 1, pickupEnd: newEnd }),
+		});
+		const user = userEvent.setup();
+		renderApp('/offers/o1');
+		await user.click(await screen.findByRole('button', { name: 'Confirm reservation' }));
+		expect(await screen.findByText('This offer has changed')).toBeInTheDocument();
+		const form = screen.getByRole('region', { name: 'Reserve' });
+		expect(within(form).getByText('$6.00')).toBeInTheDocument(); // total at the new price
+		expect(calls.filter((c) => c.method === 'POST' && c.path === '/reservations').length).toBe(1); // nothing was reserved by itself
+
+		await user.click(within(form).getByRole('button', { name: 'Confirm reservation' }));
+		await screen.findByRole('heading', { level: 1, name: 'Reserved!' });
+		expect(calls.filter((c) => c.method === 'POST' && c.path === '/reservations')[1].body.expected).toEqual({ price: 6, pickupStart: start, pickupEnd: newEnd });
+	});
+
+	test('when someone took the portions first, it says how many are left and updates the choices', async () => {
+		let reads = 0;
+		mockFetch({
+			...signedIn(),
+			'GET /listings/o1': () => {
+				reads += 1;
+				return json(200, { success: true, data: reads === 1 ? offer() : offer({ quantityAvailable: 1 }) });
+			},
+			'POST /reservations': () => failure(409, 'NOT_ENOUGH_PORTIONS', 'Only 1 portion is left. Choose 1 instead.', [{ field: 'quantity', message: 'Only 1 left.', available: 1 }]),
+		});
+		const user = userEvent.setup();
+		renderApp('/offers/o1');
+		await user.selectOptions(await screen.findByLabelText('Portions'), '3');
+		await user.click(screen.getByRole('button', { name: 'Confirm reservation' }));
+		expect(await screen.findByText('Only 1 portion is left. Choose 1 instead.')).toBeInTheDocument();
+		await waitFor(() => expect(within(screen.getByLabelText('Portions')).getAllByRole('option')).toHaveLength(1));
+	});
+
+	test('when the last portion went, it says sold out and offers other offers', async () => {
+		let reads = 0;
+		mockFetch({
+			...signedIn(),
+			'GET /listings/o1': () => json(200, { success: true, data: (reads += 1) === 1 ? offer() : offer({ quantityAvailable: 0, state: 'sold_out' }) }),
+			'POST /reservations': () => failure(409, 'SOLD_OUT', 'Sorry, this offer has just sold out. See what else is on offer.'),
+		});
+		const user = userEvent.setup();
+		renderApp('/offers/o1');
+		await user.click(await screen.findByRole('button', { name: 'Confirm reservation' }));
+		expect(await screen.findByText(/This offer is sold out/)).toBeInTheDocument();
+		expect(screen.getByRole('link', { name: 'See other offers' })).toHaveAttribute('href', '/offers');
+	});
+
+	test('an offer that is no longer available gives a way back', async () => {
+		mockFetch({ ...signedIn(), 'GET /listings/o1': offer(), 'POST /reservations': () => failure(409, 'OFFER_UNAVAILABLE', 'This offer is no longer available. See what else is on offer.') });
+		const user = userEvent.setup();
+		renderApp('/offers/o1');
+		await user.click(await screen.findByRole('button', { name: 'Confirm reservation' }));
+		expect(await screen.findByText('No longer available')).toBeInTheDocument();
+		expect(screen.getByRole('link', { name: 'See other offers' })).toBeInTheDocument();
+	});
+});
+
+describe('My Reservations', () => {
+	test('lists reservations with total, pickup window and code; customers see it in the menu', async () => {
+		mockFetch({ ...signedIn(), 'GET /reservations': () => page([reservation(), reservation({ id: 'r2', title: 'Tomato Soup', pickupCode: 'AB23-CD45' })]) });
+		renderApp('/reservations');
+		expect(await screen.findByRole('heading', { level: 1, name: 'Reservations' })).toBeInTheDocument();
+		expect(screen.getByText('Tomato Soup')).toBeInTheDocument();
+		expect(screen.getByText('K7M2-9QXP')).toBeInTheDocument();
+		expect(screen.getByRole('link', { name: 'Open reservation Veggie Wrap' })).toHaveAttribute('href', '/reservations/r1');
+		expect(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'Reservations' })).toBeInTheDocument();
+	});
+
+	test('says so when there are none', async () => {
+		mockFetch({ ...signedIn(), 'GET /reservations': () => page([]) });
+		renderApp('/reservations');
+		expect(await screen.findByText(/You have not reserved anything yet/)).toBeInTheDocument();
+		expect(screen.getByRole('link', { name: 'Browse offers' })).toHaveAttribute('href', '/offers');
+	});
+
+	test('a cancelled reservation shows no QR code', async () => {
+		mockFetch({ ...signedIn(), 'GET /reservations/r1': reservation({ status: 'cancelled' }) });
+		renderApp('/reservations/r1');
+		expect(await screen.findByText(/can no longer be used/)).toBeInTheDocument();
+		expect(screen.queryByRole('img', { name: /QR code/ })).not.toBeInTheDocument();
+	});
+
+	test('a reservation that is not yours is "not found"', async () => {
+		mockFetch({ ...signedIn(), 'GET /reservations/r9': () => failure(404, 'RESERVATION_NOT_FOUND', 'Reservation not found.') });
+		renderApp('/reservations/r9');
+		expect(await screen.findByRole('heading', { level: 1, name: 'Reservation not found' })).toBeInTheDocument();
+	});
+
+	test('vendors cannot open the customer reservation pages', async () => {
+		mockFetch({ ...signedIn(vendorUser) });
+		renderApp('/reservations');
+		expect(await screen.findByRole('heading', { level: 1, name: 'My store' })).toBeInTheDocument();
+	});
+});
+
+describe('the vendor sets the limit per reservation', () => {
+	const listing = { id: 'l1', source: 'one_off', title: 'Soup', description: '', price: 4.5, quantityTotal: 10, quantityAvailable: 10, quantityReserved: 0, maxPerReservation: 10, pickupStart: start, pickupEnd: end, status: 'active', state: 'live', images: [], dietary: { tags: [], allergenNotes: '' } };
+	const vendorRoutes = () => ({ ...signedIn(vendorUser), 'GET /meta/options': { images: { maxMb: 2, maxPerItem: 3, types: [] } } });
+
+	test('the edit form shows it, checks it, and saves the new limit', async () => {
+		const { calls } = mockFetch({ ...vendorRoutes(), 'GET /vendor/listings/l1': listing, 'PATCH /vendor/listings/l1': listing, 'GET /vendor/listings': () => page([listing]) });
+		const user = userEvent.setup();
+		renderApp('/listings/l1/edit');
+		const field = await screen.findByLabelText(/^Most portions one customer can reserve/);
+		expect(field).toHaveValue('10');
+		await user.clear(field);
+		await user.type(field, '0');
+		await user.click(screen.getByRole('button', { name: 'Save changes' }));
+		expect((await screen.findAllByText(/limit per reservation/i)).length).toBeGreaterThan(0);
+		expect(calls.some((c) => c.method === 'PATCH')).toBe(false);
+
+		await user.clear(field);
+		await user.type(field, '2');
+		await user.click(screen.getByRole('button', { name: 'Save changes' }));
+		await screen.findByRole('heading', { level: 1, name: 'Listings' });
+		expect(calls.find((c) => c.method === 'PATCH').body.maxPerReservation).toBe(2);
+	});
+
+	test('a new listing starts at 10 and sends the limit', async () => {
+		const { calls } = mockFetch({ ...vendorRoutes(), 'GET /vendor/menu-items': () => page([]), 'POST /vendor/listings': () => created(listing), 'GET /vendor/listings': () => page([listing]) });
+		const user = userEvent.setup();
+		renderApp('/listings/new');
+		await screen.findByRole('heading', { level: 1, name: 'New listing' });
+		expect(screen.getByLabelText(/^Most portions one customer can reserve/)).toHaveValue('10');
+		await user.type(screen.getByLabelText(/^Item name/), 'Soup');
+		await user.type(screen.getByLabelText(/^Price/), '4.5');
+		await user.type(screen.getByLabelText(/^Number of portions/), '8');
+		await user.clear(screen.getByLabelText(/^Most portions one customer can reserve/));
+		await user.type(screen.getByLabelText(/^Most portions one customer can reserve/), '3');
+		await user.type(screen.getByLabelText(/^Pickup starts/), '2099-01-01T10:00');
+		await user.type(screen.getByLabelText(/^Pickup ends/), '2099-01-01T12:00');
+		await user.click(screen.getByRole('button', { name: 'Create listing' }));
+		await screen.findByRole('heading', { level: 1, name: 'Listings' });
+		expect(calls.find((c) => c.method === 'POST' && c.path === '/vendor/listings').body).toMatchObject({ quantityTotal: 8, maxPerReservation: 3 });
+	});
+});
+
+describe('money', () => {
+	test('the total is worked out in whole cents', () => {
+		expect(totalFor(4.5, 3)).toBe(13.5);
+		expect(totalFor(0.1, 3)).toBe(0.3);
+		expect(totalFor(19.99, 10)).toBe(199.9);
+	});
+});
