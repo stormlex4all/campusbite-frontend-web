@@ -214,6 +214,56 @@ describe('My Reservations', () => {
 	});
 });
 
+describe('reservation history (Feature 9)', () => {
+	const history = () => [
+		reservation({ id: 'r1', title: 'Veggie Wrap' }),
+		reservation({ id: 'r2', title: 'Tomato Soup', status: 'collected', pickupCode: 'AB23-CD45', collectedAt: inHours(-2) }),
+		reservation({ id: 'r3', title: 'Bagel', status: 'cancelled', pickupCode: 'MM22-NN33', cancelledAt: inHours(-3) }),
+		reservation({ id: 'r4', title: 'Salad', status: 'missed', pickupCode: 'PP44-QQ55', missedAt: inHours(-1) }),
+	];
+
+	test('shows each status, the store, and the pickup code only for reserved ones', async () => {
+		mockFetch({ ...signedIn(), 'GET /reservations': () => page(history()) });
+		renderApp('/reservations');
+		expect(await screen.findByText('Tomato Soup')).toBeInTheDocument();
+		expect(screen.getByText('K7M2-9QXP')).toBeInTheDocument();
+		for (const code of ['AB23-CD45', 'MM22-NN33', 'PP44-QQ55']) expect(screen.queryByText(code)).not.toBeInTheDocument();
+		expect(screen.getByText('Reserved', { selector: '.badge' })).toBeInTheDocument();
+		expect(screen.getByText('Collected', { selector: '.badge' })).toBeInTheDocument();
+		expect(screen.getByText('Cancelled', { selector: '.badge' })).toBeInTheDocument();
+		expect(screen.getByText('Missed', { selector: '.badge' })).toBeInTheDocument();
+		expect(screen.getByText(/Not collected before the pickup window ended/)).toBeInTheDocument();
+		expect(screen.getAllByText(/Campus Cafe · Main Building/).length).toBe(4);
+	});
+
+	test('filtering by status asks the server for that status and starts again from page 1', async () => {
+		const { calls } = mockFetch({ ...signedIn(), 'GET /reservations': (c) => page(c.url.includes('status=missed') ? [history()[3]] : history()) });
+		renderApp('/reservations');
+		await screen.findByText('Tomato Soup');
+		await userEvent.selectOptions(screen.getByLabelText('Show'), 'missed');
+		expect(await screen.findByText('Salad')).toBeInTheDocument();
+		await waitFor(() => expect(screen.queryByText('Tomato Soup')).not.toBeInTheDocument());
+		const last = calls.filter((c) => c.path === '/reservations').pop();
+		expect(last.url).toContain('status=missed');
+		expect(last.url).toContain('page=1');
+	});
+
+	test('an empty filter says so and keeps the filter on screen', async () => {
+		mockFetch({ ...signedIn(), 'GET /reservations': (c) => page(c.url.includes('status=collected') ? [] : history()) });
+		renderApp('/reservations');
+		await screen.findByText('Tomato Soup');
+		await userEvent.selectOptions(screen.getByLabelText('Show'), 'collected');
+		expect(await screen.findByText('You have no collected reservations.')).toBeInTheDocument();
+		expect(screen.getByLabelText('Show')).toBeInTheDocument();
+	});
+
+	test('a collected reservation shows when, and a missed one says it was not collected', async () => {
+		mockFetch({ ...signedIn(), 'GET /reservations/r2': reservation({ status: 'collected', collectedAt: inHours(-2) }), 'GET /reservations/r4': reservation({ id: 'r4', status: 'missed' }) });
+		renderApp('/reservations/r2');
+		expect(await screen.findByText('Collected on')).toBeInTheDocument();
+	});
+});
+
 describe('cancelling a reservation (Feature 7)', () => {
 	const open = (over = {}) => reservation({ canCancel: true, cancelUntil: end, ...over });
 

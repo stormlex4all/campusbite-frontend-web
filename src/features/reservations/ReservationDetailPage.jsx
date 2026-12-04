@@ -46,6 +46,7 @@ export default function ReservationDetailPage() {
 								{r.pickupCode}
 							</p>
 							{r.status === 'active' ? <PickupQr code={r.pickupCode} /> : <p className="muted">This reservation is {STATUS_LABELS[r.status].toLowerCase()}, so the code can no longer be used.</p>}
+							{r.status === 'missed' && <p className="muted">It was not collected before the pickup window ended.</p>}
 						</section>
 						<section className="card" aria-labelledby="details-h">
 							<h2 id="details-h">Details</h2>
@@ -62,6 +63,18 @@ export default function ReservationDetailPage() {
 								<dd>
 									<strong>{money(r.total)}</strong>
 								</dd>
+								{r.collectedAt && (
+									<>
+										<dt>Collected on</dt>
+										<dd>{formatDateTime(r.collectedAt)}</dd>
+									</>
+								)}
+								{r.cancelledAt && (
+									<>
+										<dt>Cancelled on</dt>
+										<dd>{formatDateTime(r.cancelledAt)}</dd>
+									</>
+								)}
 								<dt>Pickup window</dt>
 								<dd>
 									{formatDateTime(r.pickupStart)} to {formatDateTime(r.pickupEnd)}
