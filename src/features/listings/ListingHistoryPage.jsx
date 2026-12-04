@@ -22,6 +22,7 @@ const FIELD_LABELS = {
 	description: 'Description',
 	price: 'Price',
 	quantityTotal: 'Portions',
+	maxPerReservation: 'Most per reservation',
 	dietaryTags: 'Dietary tags',
 	allergenNotes: 'Allergen notes',
 	pickupStart: 'Pickup starts',
