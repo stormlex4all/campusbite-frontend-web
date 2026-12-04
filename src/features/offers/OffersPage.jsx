@@ -87,17 +87,6 @@ export default function OffersPage() {
 				/>
 				<TextField label="Maximum price ($)" inputMode="decimal" value={priceText} onChange={change(setPriceText)} error={priceError} placeholder="e.g. 5" />
 				<SelectField label="Pickup time" value={pickup} onChange={change(setPickup)} options={PICKUP_OPTIONS} />
-				<fieldset className="field">
-					<legend>Dietary</legend>
-					<p className="hint">Shows only offers whose store has stated every tag you tick. Offers with no dietary information are left out, because unknown is not a match.</p>
-					<div className="tags-choice">
-						{DIETARY_TAGS.map((t) => (
-							<label key={t.value} className="choice">
-								<input type="checkbox" checked={dietary.includes(t.value)} onChange={() => toggleDietary(t.value)} /> {t.label}
-							</label>
-						))}
-					</div>
-				</fieldset>
 				<div className="actions">
 					<Button variant="secondary" onClick={clear} disabled={!filtered && !priceText}>
 						Clear filters
@@ -106,6 +95,16 @@ export default function OffersPage() {
 						Refresh
 					</Button>
 				</div>
+				<fieldset className="field dietary-filter">
+					<legend className="sr-only">Dietary</legend>
+					<div className="tags-choice">
+						{DIETARY_TAGS.map((t) => (
+							<label key={t.value} className="choice">
+								<input type="checkbox" checked={dietary.includes(t.value)} onChange={() => toggleDietary(t.value)} /> {t.label}
+							</label>
+						))}
+					</div>
+				</fieldset>
 			</form>
 			<p className="sr-only" aria-live="polite">
 				{!loading && !error ? `${total} ${total === 1 ? 'offer' : 'offers'} found` : ''}

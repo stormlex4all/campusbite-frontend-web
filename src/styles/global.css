@@ -951,10 +951,25 @@ fieldset.field legend {
 
 .filters fieldset.field {
 	grid-column: 1 / -1;
+	margin-bottom: 0;
+}
+
+fieldset.field legend {
+	padding: 0;
+	float: none;
+}
+
+fieldset.field .hint {
+	margin: 0 0 .5rem;
 }
 
 .tags-choice {
 	display: flex;
 	flex-wrap: wrap;
-	gap: .25rem 1.25rem;
+	gap: .25rem 1.5rem;
+}
+
+.choice {
+	font-weight: 400;
+	margin-bottom: .25rem;
 }
