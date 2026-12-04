@@ -14,6 +14,7 @@ const NAV = {
 		{ to: "/my-store", label: "My store" },
 		{ to: "/menu", label: "Menu items" },
 		{ to: "/listings", label: "Listings" },
+		{ to: "/pickups", label: "Pickups" },
 	],
 	admin: [
 		{ to: "/admin/users", label: "Users" },
