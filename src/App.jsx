@@ -19,6 +19,8 @@ import ListingsPage from './features/listings/ListingsPage';
 import NewListingPage from './features/listings/NewListingPage';
 import EditListingPage from './features/listings/EditListingPage';
 import ListingHistoryPage from './features/listings/ListingHistoryPage';
+import PickupsPage from './features/pickups/PickupsPage';
+import PickupDetailPage from './features/pickups/PickupDetailPage';
 import UsersPage from './features/admin/UsersPage';
 import UserDetailPage from './features/admin/UserDetailPage';
 import ProvisionVendorPage from './features/admin/ProvisionVendorPage';
@@ -56,6 +58,8 @@ export default function App() {
 						<Route path="listings/new" element={<NewListingPage />} />
 						<Route path="listings/:id/edit" element={<EditListingPage />} />
 						<Route path="listings/:id/history" element={<ListingHistoryPage />} />
+						<Route path="pickups" element={<PickupsPage />} />
+						<Route path="pickups/:id" element={<PickupDetailPage />} />
 					</Route>
 
 					<Route element={<RequireRole roles={['admin']} />}>

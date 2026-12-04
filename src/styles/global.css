@@ -1016,3 +1016,25 @@ fieldset.field .hint {
 	border: 1px solid var(--border-strong);
 	line-height: 0;
 }
+
+/* Pickups (Features 8 and 14) */
+.pickup-lookup {
+	display: grid;
+	gap: .25rem;
+}
+
+.scanner {
+	display: grid;
+	gap: .75rem;
+	justify-items: start;
+}
+
+.scanner video {
+	width: 100%;
+	max-width: 420px;
+	aspect-ratio: 4 / 3;
+	object-fit: cover;
+	background: #000;
+	border-radius: var(--radius);
+	border: 1px solid var(--border-strong);
+}

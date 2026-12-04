@@ -40,6 +40,14 @@ export const reservationsApi = {
 	cancel: (id) => data(api.post(`/reservations/${id}/cancel`)),
 };
 
+/** The vendor's pickup queue (Feature 8). The scanner (Feature 14) sends the decoded code to the same look-up as typing it. */
+export const vendorReservationsApi = {
+	list: (params) => api.get('/vendor/reservations', { params: clean(params) }),
+	lookup: (code) => data(api.get('/vendor/reservations/lookup', { params: { code } })),
+	get: (id) => data(api.get(`/vendor/reservations/${id}`)),
+	collect: (id) => data(api.post(`/vendor/reservations/${id}/collect`, { paymentConfirmed: true })),
+};
+
 export const vendorProfileApi = {
 	get: () => data(api.get('/vendor/profile')),
 	update: (body) => data(api.patch('/vendor/profile', body)),
